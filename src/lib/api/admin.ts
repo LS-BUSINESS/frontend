@@ -1,0 +1,162 @@
+import axios from 'axios';
+import { adminApi } from './client';
+import { API_URL } from '../config';
+import type {
+  AdminInfo,
+  AdminOrderDetail,
+  AdminOrderSummary,
+  Banner,
+  BotStatus,
+  BulkResult,
+  Category,
+  LoginLog,
+  Mode,
+  OrderStatus,
+  Page,
+  PinChallenge,
+  Product,
+  ProductInput,
+  Stats,
+  TokenPair,
+  Uploaded,
+} from './types';
+
+/** Login steps use plain axios: no Bearer token, no refresh interceptor. */
+const authClient = axios.create({ baseURL: API_URL, timeout: 20000, headers: { 'Content-Type': 'application/json' } });
+
+export interface OrderQuery {
+  status?: OrderStatus[];
+  mode?: Mode;
+  from?: string;
+  to?: string;
+  search?: string;
+  sort?: 'newest' | 'oldest' | 'total_desc' | 'paid_marked' | 'confirmed_desc';
+  page?: number;
+  size?: number;
+}
+
+export interface AdminProductQuery {
+  search?: string;
+  categoryId?: number;
+  active?: boolean;
+  page?: number;
+  size?: number;
+}
+
+export type CategoryInput = { name: string; slug?: string; sortOrder?: number };
+export type BannerInput = Omit<Banner, 'id'>;
+
+export const authApi = {
+  login: (email: string, password: string) =>
+    authClient.post<PinChallenge>('/admin/auth/login', { email, password }).then((r) => r.data),
+  verifyPin: (pinToken: string, pin: string) =>
+    authClient.post<TokenPair>('/admin/auth/verify-pin', { pinToken, pin }).then((r) => r.data),
+  verifyOtp: (pinToken: string, otp: string) =>
+    authClient.post<TokenPair>('/admin/auth/verify-otp', { pinToken, otp }).then((r) => r.data),
+  completeSetup: (newPassword: string, newPin: string) =>
+    adminApi.post<AdminInfo>('/admin/auth/complete-setup', { newPassword, newPin }).then((r) => r.data),
+  logout: () => adminApi.post('/admin/auth/logout'),
+  me: () => adminApi.get<AdminInfo>('/admin/auth/me').then((r) => r.data),
+  changePin: (currentPin: string, password: string, newPin: string) =>
+    adminApi.put('/admin/auth/pin', { currentPin, password, newPin }),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    adminApi.put('/admin/auth/password', { currentPassword, newPassword }),
+  loginLogs: (page: number, size: number) =>
+    adminApi.get<Page<LoginLog>>('/admin/auth/login-logs', { params: { page, size } }).then((r) => r.data),
+};
+
+export const adminOrdersApi = {
+  list: (q: OrderQuery) =>
+    adminApi
+      .get<Page<AdminOrderSummary>>('/admin/orders', {
+        params: { ...q, status: q.status?.length ? q.status.join(',') : undefined },
+      })
+      .then((r) => r.data),
+  detail: (id: number) => adminApi.get<AdminOrderDetail>(`/admin/orders/${id}`).then((r) => r.data),
+  proof: (id: number) => adminApi.get<Blob>(`/admin/orders/${id}/proof`, { responseType: 'blob' }).then((r) => r.data),
+  action: (id: number, action: 'confirm' | 'reject' | 'complete' | 'cancel') =>
+    adminApi.post<AdminOrderDetail>(`/admin/orders/${id}/${action}`).then((r) => r.data),
+};
+
+export const adminProductsApi = {
+  list: (q: AdminProductQuery) => adminApi.get<Page<Product>>('/admin/products', { params: q }).then((r) => r.data),
+  get: (id: number) => adminApi.get<Product>(`/admin/products/${id}`).then((r) => r.data),
+  create: (p: ProductInput) => adminApi.post<Product>('/admin/products', p).then((r) => r.data),
+  update: (id: number, p: ProductInput) => adminApi.put<Product>(`/admin/products/${id}`, p).then((r) => r.data),
+  setActive: (id: number, active: boolean) =>
+    adminApi.patch<Product>(`/admin/products/${id}/active`, { active }).then((r) => r.data),
+  remove: (id: number) => adminApi.delete(`/admin/products/${id}`),
+  bulk: (rows: ProductInput[]) => adminApi.post<BulkResult>('/admin/products/bulk', rows).then((r) => r.data),
+  parseImport: (file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    return adminApi
+      .post<ProductInput[]>('/admin/products/import', form, {
+        params: { dryRun: true },
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      .then((r) => r.data);
+  },
+};
+
+export const adminCatalogApi = {
+  categories: () => adminApi.get<Category[]>('/admin/categories').then((r) => r.data),
+  createCategory: (c: CategoryInput) => adminApi.post<Category>('/admin/categories', c).then((r) => r.data),
+  updateCategory: (id: number, c: CategoryInput) =>
+    adminApi.put<Category>(`/admin/categories/${id}`, c).then((r) => r.data),
+  deleteCategory: (id: number) => adminApi.delete(`/admin/categories/${id}`),
+
+  banners: () => adminApi.get<Banner[]>('/admin/banners').then((r) => r.data),
+  createBanner: (b: BannerInput) => adminApi.post<Banner>('/admin/banners', b).then((r) => r.data),
+  updateBanner: (id: number, b: BannerInput) => adminApi.put<Banner>(`/admin/banners/${id}`, b).then((r) => r.data),
+  deleteBanner: (id: number) => adminApi.delete(`/admin/banners/${id}`),
+
+  upload: (files: File[]) => {
+    const form = new FormData();
+    files.forEach((f) => form.append('files', f));
+    return adminApi
+      .post<Uploaded[]>('/admin/uploads', form, { headers: { 'Content-Type': 'multipart/form-data' } })
+      .then((r) => r.data);
+  },
+};
+
+export interface MopField {
+  key: string;
+  section: 'CONTACT' | 'SOCIAL' | 'TELEGRAM' | 'PAYMENT';
+  type: string;
+  value: string | null;
+  secret: boolean;
+  hasValue: boolean;
+  hint: string | null;
+  source: 'SAVED' | 'ENV';
+}
+
+export interface MopSettingsResponse {
+  fields: MopField[];
+  hasStaticKhqrImage: boolean;
+}
+
+export const adminSettingsApi = {
+  get: () => adminApi.get<MopSettingsResponse>('/admin/settings').then((r) => r.data),
+  update: (values: Record<string, string>, reset: string[] = []) =>
+    adminApi.put<MopSettingsResponse>('/admin/settings', { values, reset }).then((r) => r.data),
+  uploadKhqrImage: (file: File) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return adminApi.post<MopSettingsResponse>('/admin/settings/khqr-image', fd, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }).then((r) => r.data);
+  },
+  deleteKhqrImage: () => adminApi.delete<MopSettingsResponse>('/admin/settings/khqr-image').then((r) => r.data),
+  fetchKhqrImageBlob: () => adminApi.get<Blob>('/admin/settings/khqr-image', { responseType: 'blob' }).then((r) => r.data),
+  testTelegram: () => adminApi.post<{ sentCount: number; targetCount: number }>('/admin/settings/telegram/test').then((r) => r.data),
+};
+
+export const adminStatsApi = {
+  stats: (from: string, to: string) => adminApi.get<Stats>('/admin/stats', { params: { from, to } }).then((r) => r.data),
+  export: (from: string, to: string, format: 'csv' | 'xlsx') =>
+    adminApi
+      .get<Blob>('/admin/export', { params: { type: 'orders', from, to, format }, responseType: 'blob' })
+      .then((r) => r.data),
+  botStatus: () => adminApi.get<BotStatus>('/admin/telegram/status').then((r) => r.data),
+};

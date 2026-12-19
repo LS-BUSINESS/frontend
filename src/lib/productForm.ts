@@ -1,0 +1,155 @@
+import { z } from 'zod';
+import type { Category, Product, ProductInput } from './api/types';
+
+/**
+ * Product form model shared by the edit dialog and the bulk editor.
+ * Inputs hold strings (what text fields produce); toProductInput converts them for the API.
+ * The rules mirror the backend (ProductService.validate / validateTiers).
+ */
+export interface TierFormValues {
+  minBoxes: string;
+  maxBoxes: string;
+  unitPrice: string;
+}
+
+export interface ProductFormValues {
+  name: string;
+  brand: string;
+  categoryId: string;
+  retailPrice: string;
+  salePrice: string;
+  unitsPerBox: string;
+  moq: string;
+  stock: string;
+  description: string;
+  howToUse: string;
+  images: string[];
+  tiers: TierFormValues[];
+  featured: boolean;
+  active: boolean;
+}
+
+const money = /^\d{1,10}(\.\d{1,2})?$/;
+const int = /^\d{1,9}$/;
+
+const tierSchema = z.object({
+  minBoxes: z.string().trim().regex(int, 'Whole number').refine((v) => Number(v) >= 1, 'At least 1'),
+  maxBoxes: z.string().trim().refine((v) => v === '' || (int.test(v) && Number(v) >= 1), 'Whole number or empty'),
+  unitPrice: z.string().trim().regex(money, 'Price like 12.50'),
+});
+
+export const productFormSchema = z.object({
+  name: z.string().trim().min(1, 'Required').max(200),
+  brand: z.string().trim().min(1, 'Required').max(100),
+  categoryId: z.string(),
+  retailPrice: z.string().trim().regex(money, 'Price like 12.50'),
+  salePrice: z.string().trim().refine((v) => v === '' || money.test(v), 'Price like 9.90 or empty'),
+  unitsPerBox: z.string().trim().refine((v) => v === '' || (int.test(v) && Number(v) >= 1), 'At least 1'),
+  moq: z.string().trim().refine((v) => v === '' || (int.test(v) && Number(v) >= 1), 'At least 1'),
+  stock: z.string().trim().regex(int, 'Whole number (pieces)'),
+  description: z.string().max(5000),
+  howToUse: z.string().max(5000),
+  images: z.array(z.string().max(500)).max(10, 'At most 10 images'),
+  tiers: z.array(tierSchema).max(10, 'At most 10 tiers'),
+  featured: z.boolean(),
+  active: z.boolean(),
+}).superRefine((v, ctx) => {
+  if (v.salePrice !== '' && money.test(v.salePrice) && money.test(v.retailPrice) && Number(v.salePrice) > Number(v.retailPrice)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['salePrice'], message: 'Must not be higher than retail price' });
+  }
+  tierErrors(v.tiers).forEach((e) => ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['tiers', e.index, e.field], message: e.message }));
+});
+
+/** Range checks across tiers: max >= min, no overlaps, only the last tier open-ended. */
+export function tierErrors(tiers: TierFormValues[]): Array<{ index: number; field: keyof TierFormValues; message: string }> {
+  const out: Array<{ index: number; field: keyof TierFormValues; message: string }> = [];
+  const parsed = tiers
+    .map((t, index) => ({ index, min: Number(t.minBoxes), max: t.maxBoxes.trim() === '' ? null : Number(t.maxBoxes) }))
+    .filter((t) => Number.isFinite(t.min) && t.min >= 1 && (t.max === null || Number.isFinite(t.max)))
+    .sort((a, b) => a.min - b.min);
+  parsed.forEach((t, i) => {
+    if (t.max !== null && t.max < t.min) out.push({ index: t.index, field: 'maxBoxes', message: 'Must be ≥ min' });
+    const next = parsed[i + 1];
+    if (!next) return;
+    if (t.max === null) out.push({ index: t.index, field: 'maxBoxes', message: 'Only the last tier can be open-ended' });
+    else if (next.min <= t.max) out.push({ index: next.index, field: 'minBoxes', message: `Overlaps ${t.min}–${t.max}` });
+  });
+  return out;
+}
+
+export function emptyProductForm(): ProductFormValues {
+  return {
+    name: '', brand: '', categoryId: '', retailPrice: '', salePrice: '', unitsPerBox: '1', moq: '1', stock: '0',
+    description: '', howToUse: '', images: [], tiers: [], featured: false, active: true,
+  };
+}
+
+const str = (v: number | null | undefined) => (v == null ? '' : String(v));
+
+export function productToForm(p: Product): ProductFormValues {
+  return {
+    name: p.name,
+    brand: p.brand,
+    categoryId: str(p.categoryId),
+    retailPrice: str(p.retailPrice),
+    salePrice: str(p.salePrice),
+    unitsPerBox: str(p.unitsPerBox),
+    moq: str(p.moq),
+    stock: str(p.stock),
+    description: p.description ?? '',
+    howToUse: p.howToUse ?? '',
+    images: p.images ?? [],
+    tiers: p.tiers.map((t) => ({ minBoxes: str(t.minBoxes), maxBoxes: str(t.maxBoxes), unitPrice: str(t.unitPrice) })),
+    featured: p.featured,
+    active: p.active,
+  };
+}
+
+/** Converts an API ProductInput (CSV/Excel import, pasted JSON) into form rows; categories resolve by name or slug. */
+export function inputToForm(p: Partial<ProductInput>, categories: Category[]): ProductFormValues {
+  let categoryId = p.categoryId != null ? String(p.categoryId) : '';
+  if (!categoryId && p.category) {
+    const key = p.category.trim().toLowerCase();
+    const hit = categories.find((c) => c.name.toLowerCase() === key || c.slug === key);
+    if (hit) categoryId = String(hit.id);
+  }
+  return {
+    ...emptyProductForm(),
+    name: p.name ?? '',
+    brand: p.brand ?? '',
+    categoryId,
+    retailPrice: str(p.retailPrice),
+    salePrice: str(p.salePrice),
+    unitsPerBox: str(p.unitsPerBox ?? 1),
+    moq: str(p.moq ?? 1),
+    stock: str(p.stock ?? 0),
+    description: p.description ?? '',
+    howToUse: p.howToUse ?? '',
+    images: (p.images ?? []).filter(Boolean),
+    tiers: (p.tiers ?? []).map((t) => ({ minBoxes: str(t.minBoxes), maxBoxes: str(t.maxBoxes), unitPrice: str(t.unitPrice) })),
+    featured: !!p.featured,
+    active: p.active ?? true,
+  };
+}
+
+export function toProductInput(v: ProductFormValues): ProductInput {
+  const num = (s: string) => (s.trim() === '' ? null : Number(s));
+  return {
+    name: v.name.trim(),
+    brand: v.brand.trim(),
+    categoryId: v.categoryId ? Number(v.categoryId) : null,
+    retailPrice: Number(v.retailPrice),
+    salePrice: num(v.salePrice),
+    unitsPerBox: num(v.unitsPerBox) ?? 1,
+    moq: num(v.moq) ?? 1,
+    stock: Number(v.stock),
+    description: v.description.trim() || null,
+    howToUse: v.howToUse.trim() || null,
+    images: v.images,
+    tiers: v.tiers
+      .map((t) => ({ minBoxes: Number(t.minBoxes), maxBoxes: num(t.maxBoxes), unitPrice: Number(t.unitPrice) }))
+      .sort((a, b) => a.minBoxes - b.minBoxes),
+    featured: v.featured,
+    active: v.active,
+  };
+}
