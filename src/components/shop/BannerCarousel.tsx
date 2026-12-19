@@ -1,20 +1,21 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import Link from 'next/link';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import IconButton from '@mui/material/IconButton';
 import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
-import ChevronLeft from '@mui/icons-material/ChevronLeft';
-import ChevronRight from '@mui/icons-material/ChevronRight';
 import { useTranslations } from 'next-intl';
 import { shopApi } from '@/lib/api/public';
 import type { Banner, Mode } from '@/lib/api/types';
 import { assetUrl } from '@/lib/config';
+import { SHOP } from '@/theme/shop';
 
-/** Auto-advancing hero carousel; banners are filtered by the current selling mode on the server. */
+const INTERVAL_MS = 6000;
+const SWIPE_PX = 40;
+
+/** Auto-advancing hero carousel (dots + swipe, no arrows); banners are filtered by the current selling mode on the server. */
 export default function BannerCarousel({ mode }: { mode: Mode }) {
   const t = useTranslations();
   const [banners, setBanners] = useState<Banner[] | null>(null);
@@ -30,16 +31,21 @@ export default function BannerCarousel({ mode }: { mode: Mode }) {
     };
   }, [mode]);
 
+  const [paused, setPaused] = useState(false);
+  const startX = useRef<number | null>(null);
+  const swiped = useRef(false); // a swipe must not also click the link it ended on
+
+  // one timeout per slide, so a dot click or swipe restarts the wait
   useEffect(() => {
-    if (!banners || banners.length < 2) return;
-    const id = setInterval(() => setIndex((i) => (i + 1) % banners.length), 6000);
-    return () => clearInterval(id);
-  }, [banners]);
+    if (!banners || banners.length < 2 || paused) return;
+    const id = setTimeout(() => setIndex((i) => (i + 1) % banners.length), INTERVAL_MS);
+    return () => clearTimeout(id);
+  }, [banners, index, paused]);
 
   const ratio = { xs: '16 / 10', sm: '21 / 8' };
 
   if (banners === null) {
-    return <Skeleton variant="rounded" sx={{ width: '100%', height: 'auto', aspectRatio: ratio, borderRadius: 4 }} />;
+    return <Skeleton variant="rounded" sx={{ width: '100%', height: 'auto', aspectRatio: ratio, borderRadius: SHOP.radius.lg }} />;
   }
 
   const slides: Banner[] = banners.length
@@ -49,8 +55,30 @@ export default function BannerCarousel({ mode }: { mode: Mode }) {
         mode: 'ALL', sortOrder: 0, active: true, startsAt: null, endsAt: null,
       }];
 
+  const go = (delta: number) => setIndex((i) => (i + delta + slides.length) % slides.length);
+  const onPointerDown = (e: PointerEvent) => { startX.current = e.clientX; };
+  const onPointerUp = (e: PointerEvent) => {
+    if (startX.current == null) return;
+    const dx = e.clientX - startX.current;
+    startX.current = null;
+    swiped.current = slides.length > 1 && Math.abs(dx) > SWIPE_PX;
+    if (swiped.current) go(dx < 0 ? 1 : -1);
+  };
+
   return (
-    <Box sx={{ position: 'relative', borderRadius: 4, overflow: 'hidden', aspectRatio: ratio, bgcolor: '#191a1f' }}>
+    <Box
+      aria-roledescription="carousel"
+      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
+      onPointerDown={onPointerDown} onPointerUp={onPointerUp}
+      onClickCapture={(e) => {
+        if (!swiped.current) return;
+        swiped.current = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+      sx={{ position: 'relative', borderRadius: SHOP.radius.lg, overflow: 'hidden', aspectRatio: ratio, bgcolor: '#191a1f', touchAction: 'pan-y' }}
+    >
       {slides.map((b, i) => (
         <Box
           key={b.id}
@@ -102,20 +130,6 @@ export default function BannerCarousel({ mode }: { mode: Mode }) {
 
       {slides.length > 1 && (
         <>
-          <IconButton
-            aria-label="previous"
-            onClick={() => setIndex((index - 1 + slides.length) % slides.length)}
-            sx={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', bgcolor: 'rgba(255,255,255,.85)', display: { xs: 'none', md: 'inline-flex' } }}
-          >
-            <ChevronLeft />
-          </IconButton>
-          <IconButton
-            aria-label="next"
-            onClick={() => setIndex((index + 1) % slides.length)}
-            sx={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', bgcolor: 'rgba(255,255,255,.85)', display: { xs: 'none', md: 'inline-flex' } }}
-          >
-            <ChevronRight />
-          </IconButton>
           <Box sx={{ position: 'absolute', bottom: 14, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 1 }}>
             {slides.map((b, i) => (
               <Box

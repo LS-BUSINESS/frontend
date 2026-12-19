@@ -26,7 +26,7 @@ import { useSnackbar } from 'notistack';
 import { useTranslations } from 'next-intl';
 import EmptyState from '@/components/shop/EmptyState';
 import OrderSummary from '@/components/shop/OrderSummary';
-import BackArrow from '@/components/common/BackArrow';
+import PageTitle from '@/components/shop/ui/PageTitle';
 import ProductGridSkeleton from '@/components/shop/ProductGridSkeleton';
 import { useCartQuote } from '@/components/shop/useCartQuote';
 import { shopApi } from '@/lib/api/public';
@@ -34,6 +34,7 @@ import { toApiError } from '@/lib/api/client';
 import { toCartRequest, useCart, useCartHydrated } from '@/store/cart';
 import { useShopInfo } from '@/store/shop';
 import { money } from '@/lib/format';
+import { SHOP } from '@/theme/shop';
 
 const CUSTOMER_KEY = 'shop_customer';
 
@@ -111,20 +112,11 @@ export default function CheckoutPage() {
 
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 2, md: 4 } }}>
-      <Button
-        component={Link}
-        href="/cart"
-        color="inherit"
-        startIcon={<BackArrow />}
-        sx={{ mb: 1, ml: -1, color: 'text.secondary', fontWeight: 600, '&:hover': { color: 'text.primary', bgcolor: 'transparent' } }}
-      >
-        {t('cart.title')}
-      </Button>
-      <Typography variant="h4" fontWeight={800} fontSize={{ xs: 24, md: 32 }} sx={{ mb: 3 }}>{t('checkout.title')}</Typography>
+      <PageTitle back={{ href: '/cart', label: t('cart.title') }} title={t('checkout.title')} />
 
       <Grid container spacing={3}>
         <Grid size={{ xs: 12, md: 7 }}>
-          <Card component="form" noValidate onSubmit={handleSubmit(onSubmit)} sx={{ p: { xs: 2.5, md: 3.5 } }}>
+          <Card component="form" noValidate onSubmit={handleSubmit(onSubmit)} sx={{ p: { xs: 2.5, md: 3.5 }, borderRadius: SHOP.radius.lg, borderColor: SHOP.line }}>
             <Stack spacing={2.5}>
               <Controller name="customerName" control={control} render={({ field, fieldState }) => (
                 <TextField {...field} label={t('checkout.name')} autoComplete="name" required fullWidth
@@ -142,7 +134,7 @@ export default function CheckoutPage() {
                   error={!!fieldState.error} helperText={fieldState.error?.message ?? `${field.value?.length ?? 0}/500`} />
               )} />
 
-              <Stack spacing={1.25} sx={{ p: 2, borderRadius: '14px', bgcolor: '#fff6f1', border: '1px solid #ffd9c7' }}>
+              <Stack spacing={1.25} sx={{ p: 2, borderRadius: SHOP.radius.md, bgcolor: SHOP.tint, border: `1px solid ${SHOP.tintStrong}` }}>
                 <Stack direction="row" spacing={1.25} alignItems="flex-start">
                   <StorefrontOutlined sx={{ color: 'primary.main', fontSize: 20, mt: '2px' }} />
                   <Typography fontSize={14}>{t('checkout.pickupNote')}</Typography>
@@ -161,7 +153,7 @@ export default function CheckoutPage() {
               )}
               {submitError && <Alert severity="error" sx={{ borderRadius: '14px' }}>{submitError}</Alert>}
 
-              <Button type="submit" size="large" variant="contained" disabled={!canSubmit || isSubmitting}
+              <Button type="submit" size="large" variant="contained" disabled={!canSubmit || isSubmitting} sx={{ borderRadius: SHOP.radius.pill }}
                 startIcon={isSubmitting ? <CircularProgress size={18} color="inherit" /> : undefined}>
                 {isSubmitting ? t('checkout.creating') : quote ? `${t('checkout.continue')} · ${money(quote.total)}` : t('checkout.continue')}
               </Button>

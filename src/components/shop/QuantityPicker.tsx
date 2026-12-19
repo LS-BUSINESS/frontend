@@ -6,6 +6,7 @@ import InputBase from '@mui/material/InputBase';
 import Stack from '@mui/material/Stack';
 import AddOutlined from '@mui/icons-material/AddOutlined';
 import RemoveOutlined from '@mui/icons-material/RemoveOutlined';
+import { SHOP } from '@/theme/shop';
 
 export default function QuantityPicker({
   value,
@@ -34,7 +35,7 @@ export default function QuantityPicker({
   const h = size === 'small' ? 34 : 44;
 
   return (
-    <Stack direction="row" alignItems="center" sx={{ border: '1px solid #e4e4e9', borderRadius: 2.5, height: h, width: 'fit-content' }}>
+    <Stack direction="row" alignItems="center" sx={{ border: `1px solid ${SHOP.line}`, bgcolor: '#fff', borderRadius: SHOP.radius.pill, height: h, width: 'fit-content', px: 0.5 }}>
       <IconButton size="small" onClick={() => onChange(clamp(value - 1))} disabled={value <= min} aria-label="−">
         <RemoveOutlined fontSize="small" />
       </IconButton>

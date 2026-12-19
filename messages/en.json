@@ -59,7 +59,12 @@
     "supplierBenefit2": "Authentic products, always in stock",
     "supplierBenefit3": "Easy payment with KHQR",
     "supplierCta": "Switch to wholesale prices",
-    "supplierContact": "Chat on Telegram"
+    "supplierContact": "Chat on Telegram",
+    "tickerTitle": "New & in stock",
+    "tickerNew": "New",
+    "tickerInStock": "In stock",
+    "spotlight": "Spotlight",
+    "hot": "HOT"
   },
   "products": {
     "title": "All products",
@@ -86,7 +91,7 @@
     "perPiece": "/ pc",
     "perBox": "/ box",
     "unitsPerBox": "{n} pcs per box",
-    "moqBadge": "MOQ {n} boxes",
+    "moqBadge": "MOQ {n, plural, one {# box} other {# boxes}}",
     "from": "From",
     "save": "Save {pct}%",
     "tierTitle": "Wholesale price by boxes",
@@ -102,7 +107,7 @@
     "notFound": "Product not found",
     "stockLeft": "{n} left",
     "lineTotal": "Total",
-    "minQtyHint": "Minimum order {n} boxes"
+    "minQtyHint": "Minimum order {n, plural, one {# box} other {# boxes}}"
   },
   "cart": {
     "title": "Shopping cart",
@@ -176,7 +181,6 @@
     "notFoundText": "The link is invalid or has expired.",
     "noBot": "The Telegram bot is not configured yet. Please contact the shop.",
     "linked": "Linked with Telegram",
-    "live": "Live updates",
     "downloadFailed": "Could not download the image"
   },
   "order": {

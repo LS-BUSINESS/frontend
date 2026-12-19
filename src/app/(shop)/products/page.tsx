@@ -1,192 +1,111 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Container from '@mui/material/Container';
 import Drawer from '@mui/material/Drawer';
-import FormControl from '@mui/material/FormControl';
 import Grid from '@mui/material/Grid2';
-import InputLabel from '@mui/material/InputLabel';
-import List from '@mui/material/List';
-import ListItemButton from '@mui/material/ListItemButton';
-import ListItemText from '@mui/material/ListItemText';
 import MenuItem from '@mui/material/MenuItem';
 import Pagination from '@mui/material/Pagination';
-import Select from '@mui/material/Select';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import TuneOutlined from '@mui/icons-material/TuneOutlined';
 import SearchOffOutlined from '@mui/icons-material/SearchOffOutlined';
 import { useTranslations } from 'next-intl';
-import ProductCard from '@/components/shop/ProductCard';
-import ProductGridSkeleton from '@/components/shop/ProductGridSkeleton';
 import EmptyState from '@/components/shop/EmptyState';
-import { shopApi, type ProductQuery } from '@/lib/api/public';
-import type { Category, Page, Product } from '@/lib/api/types';
-import { useCart } from '@/store/cart';
+import ProductGrid from '@/components/shop/ProductGrid';
+import ProductGridSkeleton, { type GridColumns } from '@/components/shop/ProductGridSkeleton';
+import ProductFilters from '@/components/shop/products/ProductFilters';
+import { PAGE_SIZE, useProductQuery } from '@/components/shop/products/useProductQuery';
+import Panel from '@/components/shop/ui/Panel';
+import PageTitle from '@/components/shop/ui/PageTitle';
+import { useCategories } from '@/components/shop/useCategories';
+import { shopApi } from '@/lib/api/public';
+import { SHOP } from '@/theme/shop';
 
-const PAGE_SIZE = 12;
+const COLUMNS: GridColumns = { xs: 6, sm: 4 };
+const SORTS = ['newest', 'price_asc', 'price_desc', 'name'] as const;
+const SORT_LABEL: Record<(typeof SORTS)[number], string> = { newest: 'sortNewest', price_asc: 'sortPriceAsc', price_desc: 'sortPriceDesc', name: 'sortName' };
+
+function useBrands() {
+  const [brands, setBrands] = useState<string[]>([]);
+  useEffect(() => {
+    shopApi.brands().then(setBrands).catch(() => undefined);
+  }, []);
+  return brands;
+}
 
 function ProductsView() {
   const t = useTranslations('products');
-  const router = useRouter();
-  const pathname = usePathname();
-  const params = useSearchParams();
-  const mode = useCart((s) => s.mode);
-
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [brands, setBrands] = useState<string[]>([]);
-  const [data, setData] = useState<Page<Product> | null>(null);
-  const [error, setError] = useState(false);
+  const categories = useCategories() ?? [];
+  const brands = useBrands();
+  const { query, data, error, retry, update, clear, hasFilters } = useProductQuery();
   const [drawer, setDrawer] = useState(false);
 
-  const query: ProductQuery = useMemo(() => ({
-    category: params.get('category') || undefined,
-    brand: params.get('brand') || undefined,
-    search: params.get('search') || undefined,
-    minPrice: params.get('minPrice') ? Number(params.get('minPrice')) : undefined,
-    maxPrice: params.get('maxPrice') ? Number(params.get('maxPrice')) : undefined,
-    sort: (params.get('sort') as ProductQuery['sort']) || 'newest',
-    page: Math.max(0, Number(params.get('page') || '1') - 1),
-    size: PAGE_SIZE,
-    mode,
-  }), [params, mode]);
-
-  const [minPrice, setMinPrice] = useState(params.get('minPrice') ?? '');
-  const [maxPrice, setMaxPrice] = useState(params.get('maxPrice') ?? '');
-
-  useEffect(() => {
-    shopApi.categories().then(setCategories).catch(() => undefined);
-    shopApi.brands().then(setBrands).catch(() => undefined);
-  }, []);
-
-  useEffect(() => {
-    let alive = true;
-    setData(null);
-    setError(false);
-    shopApi.products(query).then((d) => alive && setData(d)).catch(() => alive && setError(true));
-    return () => {
-      alive = false;
-    };
-  }, [query]);
-
-  const update = useCallback((changes: Record<string, string | undefined>) => {
-    const next = new URLSearchParams(params.toString());
-    Object.entries(changes).forEach(([k, v]) => (v ? next.set(k, v) : next.delete(k)));
-    if (!('page' in changes)) next.delete('page');
-    router.push(`${pathname}?${next.toString()}`, { scroll: false });
-  }, [params, pathname, router]);
-
   const activeCategory = categories.find((c) => c.slug === query.category);
-  const hasFilters = !!(query.category || query.brand || query.search || query.minPrice || query.maxPrice);
+  const filterProps = { query, categories, brands, update, clear, hasFilters };
 
-  const filters = (
-    <Stack spacing={3}>
-      <Box>
-        <Typography fontWeight={700} fontSize={14} sx={{ mb: 1 }}>{t('category')}</Typography>
-        <List dense disablePadding>
-          <ListItemButton selected={!query.category} onClick={() => update({ category: undefined })} sx={{ borderRadius: 2 }}>
-            <ListItemText primary={t('allCategories')} />
-          </ListItemButton>
-          {categories.map((c) => (
-            <ListItemButton key={c.id} selected={query.category === c.slug} onClick={() => update({ category: c.slug })} sx={{ borderRadius: 2 }}>
-              <ListItemText primary={c.name} />
-              <Typography fontSize={12} color="text.secondary">{c.productCount}</Typography>
-            </ListItemButton>
-          ))}
-        </List>
-      </Box>
-      <FormControl size="small" fullWidth>
-        <InputLabel>{t('brand')}</InputLabel>
-        <Select label={t('brand')} value={query.brand ?? ''} onChange={(e) => update({ brand: e.target.value || undefined })}>
-          <MenuItem value="">{t('allBrands')}</MenuItem>
-          {brands.map((b) => <MenuItem key={b} value={b}>{b}</MenuItem>)}
-        </Select>
-      </FormControl>
-      <Box>
-        <Typography fontWeight={700} fontSize={14} sx={{ mb: 1 }}>{t('price')}</Typography>
-        <Stack direction="row" spacing={1}>
-          <TextField size="small" label={t('min')} value={minPrice} inputProps={{ inputMode: 'decimal' }}
-            onChange={(e) => setMinPrice(e.target.value.replace(/[^\d.]/g, ''))} />
-          <TextField size="small" label={t('max')} value={maxPrice} inputProps={{ inputMode: 'decimal' }}
-            onChange={(e) => setMaxPrice(e.target.value.replace(/[^\d.]/g, ''))} />
-        </Stack>
-        <Button fullWidth variant="outlined" sx={{ mt: 1 }}
-          onClick={() => { update({ minPrice: minPrice || undefined, maxPrice: maxPrice || undefined }); setDrawer(false); }}>
-          {t('apply')}
-        </Button>
-      </Box>
-      {hasFilters && (
-        <Button color="inherit" onClick={() => { setMinPrice(''); setMaxPrice(''); router.push(pathname); setDrawer(false); }}>
-          {t('clearFilters')}
-        </Button>
-      )}
-    </Stack>
-  );
+  const chips = [
+    query.search && { key: 'search', label: `“${query.search}”` },
+    query.brand && { key: 'brand', label: query.brand },
+    (query.minPrice || query.maxPrice) && { key: 'price', label: `$${query.minPrice ?? 0} – ${query.maxPrice ? `$${query.maxPrice}` : '∞'}` },
+  ].filter(Boolean) as Array<{ key: string; label: string }>;
+
+  const removeChip = (key: string) => update(key === 'price' ? { minPrice: undefined, maxPrice: undefined } : { [key]: undefined });
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 2, md: 4 } }}>
-      <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} spacing={1.5} sx={{ mb: 3 }}>
-        <Box>
-          <Typography variant="h4" fontWeight={800} fontSize={{ xs: 24, md: 32 }}>
-            {activeCategory?.name ?? t('title')}
-          </Typography>
-          <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
-            {data && <Typography color="text.secondary" fontSize={14}>{t('results', { count: data.totalElements })}</Typography>}
-            {query.search && <Chip size="small" label={`“${query.search}”`} onDelete={() => update({ search: undefined })} />}
-            {query.brand && <Chip size="small" label={query.brand} onDelete={() => update({ brand: undefined })} />}
-          </Stack>
-        </Box>
-        <Stack direction="row" spacing={1}>
-          <Button variant="outlined" color="inherit" startIcon={<TuneOutlined />} onClick={() => setDrawer(true)}
-            sx={{ display: { md: 'none' } }}>
-            {t('filters')}
-          </Button>
-          <FormControl size="small" sx={{ minWidth: 190 }}>
-            <InputLabel>{t('sort')}</InputLabel>
-            <Select label={t('sort')} value={query.sort} onChange={(e) => update({ sort: e.target.value })}>
-              <MenuItem value="newest">{t('sortNewest')}</MenuItem>
-              <MenuItem value="price_asc">{t('sortPriceAsc')}</MenuItem>
-              <MenuItem value="price_desc">{t('sortPriceDesc')}</MenuItem>
-              <MenuItem value="name">{t('sortName')}</MenuItem>
-            </Select>
-          </FormControl>
+    <Container maxWidth="lg" sx={{ py: { xs: 2.5, md: 4 } }}>
+      <PageTitle
+        title={activeCategory?.name ?? t('title')}
+        subtitle={data ? t('results', { count: data.totalElements }) : '\u00a0'}
+        actions={(
+          <>
+            <Button variant="outlined" color="inherit" startIcon={<TuneOutlined />} onClick={() => setDrawer(true)}
+              sx={{ display: { md: 'none' }, borderRadius: SHOP.radius.pill, bgcolor: '#fff' }}>
+              {t('filters')}
+            </Button>
+            <TextField select size="small" value={query.sort} onChange={(e) => update({ sort: e.target.value })}
+              label={t('sort')} sx={{ minWidth: 200, bgcolor: '#fff', '& .MuiOutlinedInput-root': { borderRadius: SHOP.radius.pill } }}>
+              {SORTS.map((s) => <MenuItem key={s} value={s}>{t(SORT_LABEL[s])}</MenuItem>)}
+            </TextField>
+          </>
+        )}
+      />
+
+      {chips.length > 0 && (
+        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: -1.5, mb: 3 }}>
+          {chips.map((c) => (
+            <Chip key={c.key} label={c.label} onDelete={() => removeChip(c.key)} sx={{ bgcolor: '#fff', border: `1px solid ${SHOP.line}`, borderRadius: SHOP.radius.pill }} />
+          ))}
         </Stack>
-      </Stack>
+      )}
 
       <Grid container spacing={3}>
         <Grid size={{ md: 3 }} sx={{ display: { xs: 'none', md: 'block' } }}>
-          <Box sx={{ position: 'sticky', top: 90 }}>{filters}</Box>
+          <Panel sx={{ position: 'sticky', top: 170 }}><ProductFilters {...filterProps} /></Panel>
         </Grid>
         <Grid size={{ xs: 12, md: 9 }}>
           {error ? (
             <EmptyState icon={<SearchOffOutlined />} title={t('empty')}
-              action={<Button variant="contained" onClick={() => router.refresh()}>↻</Button>} />
-          ) : data === null ? (
-            <ProductGridSkeleton count={9} />
-          ) : data.content.length === 0 ? (
+              action={<Button variant="contained" onClick={retry}>↻</Button>} />
+          ) : data && data.content.length === 0 ? (
             <EmptyState icon={<SearchOffOutlined />} title={t('empty')} text={t('emptyHint')}
-              action={hasFilters && <Button variant="contained" onClick={() => router.push(pathname)}>{t('clearFilters')}</Button>} />
+              action={hasFilters && <Button variant="contained" onClick={clear}>{t('clearFilters')}</Button>} />
           ) : (
             <>
-              <Grid container spacing={{ xs: 1.5, md: 2.5 }}>
-                {data.content.map((p) => (
-                  <Grid key={p.id} size={{ xs: 6, sm: 4 }}>
-                    <ProductCard product={p} />
-                  </Grid>
-                ))}
-              </Grid>
-              {data.totalPages > 1 && (
-                <Stack alignItems="center" sx={{ mt: 4 }}>
+              <ProductGrid products={data?.content ?? null} columns={COLUMNS} skeletonCount={9} />
+              {data && data.totalPages > 1 && (
+                <Stack alignItems="center" sx={{ mt: 5 }}>
                   <Pagination
                     color="primary"
+                    shape="rounded"
                     count={data.totalPages}
                     page={data.page + 1}
                     onChange={(_, p) => { update({ page: String(p) }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                    sx={{ '& .MuiPaginationItem-root': { borderRadius: SHOP.radius.sm, fontWeight: 600 } }}
                   />
                 </Stack>
               )}
@@ -196,9 +115,10 @@ function ProductsView() {
       </Grid>
 
       <Drawer anchor="bottom" open={drawer} onClose={() => setDrawer(false)}
-        PaperProps={{ sx: { borderTopLeftRadius: 20, borderTopRightRadius: 20, p: 3, maxHeight: '85vh' } }}>
-        <Typography variant="h6" fontWeight={700} sx={{ mb: 2 }}>{t('filters')}</Typography>
-        {filters}
+        PaperProps={{ sx: { borderTopLeftRadius: SHOP.radius.lg, borderTopRightRadius: SHOP.radius.lg, p: 3, maxHeight: '85vh' } }}>
+        <Box sx={{ width: 40, height: 4, borderRadius: 2, bgcolor: SHOP.line, mx: 'auto', mb: 2 }} />
+        <Typography fontWeight={800} fontSize={18} sx={{ mb: 2 }}>{t('filters')}</Typography>
+        <ProductFilters {...filterProps} onDone={() => setDrawer(false)} />
       </Drawer>
     </Container>
   );
@@ -206,7 +126,7 @@ function ProductsView() {
 
 export default function ProductsPage() {
   return (
-    <Suspense fallback={<Container maxWidth="lg" sx={{ py: 4 }}><ProductGridSkeleton count={8} /></Container>}>
+    <Suspense fallback={<Container maxWidth="lg" sx={{ py: 4 }}><ProductGridSkeleton count={PAGE_SIZE} /></Container>}>
       <ProductsView />
     </Suspense>
   );

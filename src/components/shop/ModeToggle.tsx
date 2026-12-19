@@ -21,12 +21,12 @@ export default function ModeToggle({ size = 'small', fullWidth = false }: { size
       onChange={(_, v: Mode | null) => v && setMode(v)}
       aria-label={t('label')}
       sx={{
-        bgcolor: '#f4f4f6',
-        borderRadius: 2.5,
+        bgcolor: '#f3eee9',
+        borderRadius: '999px',
         p: 0.4,
         '& .MuiToggleButton-root': {
           border: 0,
-          borderRadius: '8px !important',
+          borderRadius: '999px !important',
           px: 1.75,
           py: 0.6,
           fontSize: 13,

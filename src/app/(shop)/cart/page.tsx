@@ -29,11 +29,12 @@ import ProductImage from '@/components/shop/ProductImage';
 import QuantityPicker from '@/components/shop/QuantityPicker';
 import { useCartQuote, usePriceErrorText } from '@/components/shop/useCartQuote';
 import OrderSummary from '@/components/shop/OrderSummary';
-import BackArrow from '@/components/common/BackArrow';
+import PageTitle from '@/components/shop/ui/PageTitle';
 import { useCart, useCartHydrated } from '@/store/cart';
 import ProductGridSkeleton from '@/components/shop/ProductGridSkeleton';
 import type { Mode } from '@/lib/api/types';
 import { money } from '@/lib/format';
+import { SHOP } from '@/theme/shop';
 
 function CartModeSection({ sectionMode }: { sectionMode: Mode }) {
   const t = useTranslations();
@@ -49,7 +50,7 @@ function CartModeSection({ sectionMode }: { sectionMode: Mode }) {
   const priced = new Map((quote?.items ?? []).map((l) => [l.productId, l]));
 
   return (
-    <Card sx={{ overflow: 'hidden' }}>
+    <Card sx={{ overflow: 'hidden', borderRadius: SHOP.radius.lg, borderColor: SHOP.line }}>
       <Box
         role="button"
         tabIndex={0}
@@ -124,7 +125,7 @@ function CartModeSection({ sectionMode }: { sectionMode: Mode }) {
                       const p = priced.get(line.productId);
                       const maxQty = p ? (p.unit === 'box' ? Math.floor(p.stock / Math.max(1, p.unitsPerBox)) : p.stock) : undefined;
                       return (
-                        <Card key={line.productId} variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderColor: p?.errors.length ? 'warning.main' : undefined }}>
+                        <Card key={line.productId} variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, boxShadow: 'none', borderRadius: SHOP.radius.md, borderColor: p?.errors.length ? 'warning.main' : SHOP.line }}>
                           <Stack direction="row" spacing={2}>
                             <Box component={Link} href={`/products/${line.productId}`} sx={{ width: { xs: 76, sm: 96 }, flexShrink: 0 }}>
                               <ProductImage src={p?.image ?? line.image} alt={line.name} brand={line.brand} radius={2.5} />
@@ -257,21 +258,11 @@ export default function CartPage() {
 
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 2, md: 4 } }}>
-      <Button
-        component={Link}
-        href="/products"
-        color="inherit"
-        startIcon={<BackArrow />}
-        sx={{ mb: 1, ml: -1, color: 'text.secondary', fontWeight: 600, '&:hover': { color: 'text.primary', bgcolor: 'transparent' } }}
-      >
-        {t('cart.continueShopping')}
-      </Button>
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h4" fontWeight={800} fontSize={{ xs: 24, md: 32 }}>{t('cart.title')}</Typography>
-        <Typography color="text.secondary" fontSize={14}>
-          {t('common.items', { count: totalItems })}
-        </Typography>
-      </Box>
+      <PageTitle
+        back={{ href: '/products', label: t('cart.continueShopping') }}
+        title={t('cart.title')}
+        subtitle={t('common.items', { count: totalItems })}
+      />
 
       <Stack spacing={2.5}>
         <CartModeSection sectionMode="RETAIL" />

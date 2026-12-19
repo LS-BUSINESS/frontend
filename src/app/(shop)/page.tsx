@@ -1,80 +1,85 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
-import Grid from '@mui/material/Grid2';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
-import ArrowForward from '@mui/icons-material/ArrowForward';
 import { useTranslations } from 'next-intl';
 import BannerCarousel from '@/components/shop/BannerCarousel';
 import CategoryGrid from '@/components/shop/CategoryGrid';
-import ProductCard from '@/components/shop/ProductCard';
-import ProductGridSkeleton from '@/components/shop/ProductGridSkeleton';
+import CappedProductGrid from '@/components/shop/CappedProductGrid';
+import ProductSpotlight from '@/components/shop/ProductSpotlight';
+import RecentTicker from '@/components/shop/RecentTicker';
 import SupplierSection from '@/components/shop/SupplierSection';
+import TrustStrip from '@/components/shop/TrustStrip';
+import SectionHeading from '@/components/shop/ui/SectionHeading';
+import { useCategories } from '@/components/shop/useCategories';
 import { shopApi } from '@/lib/api/public';
-import type { Category, Product } from '@/lib/api/types';
+import type { Mode, Product } from '@/lib/api/types';
 import { useCart } from '@/store/cart';
 
-export default function HomePage() {
-  const t = useTranslations('home');
-  const mode = useCart((s) => s.mode);
-  const [categories, setCategories] = useState<Category[] | null>(null);
-  const [featured, setFeatured] = useState<Product[] | null>(null);
+/** Most cells the capped grid can show (4 per row × 2 rows on desktop). */
+const FEATURED_COUNT = 8;
+const PREVIEW_POOL = 12;
 
+interface FeaturedData {
+  featured: Product[] | null;
+  /** Every product in the current mode: the count behind "View all". */
+  total: number;
+  /** Newest products, for the "+N" card's photos. */
+  pool: Product[];
+}
+
+/** Featured products (newest when none are featured), plus the full-list total for the "+N" card. */
+function useFeatured(mode: Mode): FeaturedData {
+  const [data, setData] = useState<FeaturedData>({ featured: null, total: 0, pool: [] });
   useEffect(() => {
-    shopApi.categories().then(setCategories).catch(() => setCategories([]));
-    shopApi
-      .products({ featured: true, sort: 'featured', size: 8 })
-      .then(async (page) => {
-        if (page.content.length) return page.content;
-        return (await shopApi.products({ sort: 'newest', size: 8 })).content;
-      })
-      .then(setFeatured)
-      .catch(() => setFeatured([]));
-  }, []);
+    let alive = true;
+    setData({ featured: null, total: 0, pool: [] });
+    Promise.all([
+      shopApi.products({ featured: true, sort: 'featured', size: FEATURED_COUNT, mode }),
+      shopApi.products({ sort: 'newest', size: PREVIEW_POOL, mode }),
+    ])
+      .then(([featured, all]) => alive && setData({
+        featured: featured.content.length ? featured.content : all.content.slice(0, FEATURED_COUNT),
+        total: all.totalElements,
+        pool: all.content,
+      }))
+      .catch(() => alive && setData({ featured: [], total: 0, pool: [] }));
+    return () => {
+      alive = false;
+    };
+  }, [mode]);
+  return data;
+}
 
-  const sectionTitle = (title: string, href?: string) => (
-    <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
-      <Typography variant="h5" fontWeight={750}>
-        {title}
-      </Typography>
-      {href && (
-        <Button component={Link} href={href} endIcon={<ArrowForward />} color="inherit">
-          {t('viewAll')}
-        </Button>
-      )}
-    </Stack>
-  );
+const SECTION_GAP = { xs: 5, md: 8 };
+
+export default function HomePage() {
+  const t = useTranslations();
+  const mode = useCart((s) => s.mode);
+  const categories = useCategories();
+  const { featured, total, pool } = useFeatured(mode);
 
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 2, md: 4 } }}>
       <BannerCarousel mode={mode} />
 
-      <Box sx={{ mt: { xs: 4, md: 6 } }}>
-        {sectionTitle(t('categories'))}
+      <Box sx={{ mt: { xs: 2, md: 3 } }}><TrustStrip /></Box>
+      <Box sx={{ mt: { xs: 2, md: 3 } }}><RecentTicker /></Box>
+
+      <Box component="section" sx={{ mt: SECTION_GAP }}>
+        <SectionHeading title={t('home.categories')} />
         <CategoryGrid categories={categories} />
       </Box>
 
-      <Box sx={{ mt: { xs: 4, md: 6 } }}>
-        {sectionTitle(t('featured'), '/products')}
-        {featured === null ? (
-          <ProductGridSkeleton count={8} />
-        ) : (
-          <Grid container spacing={{ xs: 1.5, md: 2.5 }}>
-            {featured.map((p) => (
-              <Grid key={p.id} size={{ xs: 6, sm: 4, md: 3 }}>
-                <ProductCard product={p} />
-              </Grid>
-            ))}
-          </Grid>
-        )}
+      <Box component="section" sx={{ mt: SECTION_GAP }}><ProductSpotlight /></Box>
+
+      <Box component="section" sx={{ mt: SECTION_GAP }}>
+        <SectionHeading title={t('home.featured')} link={{ href: '/products', label: t('home.viewAll') }} />
+        <CappedProductGrid products={featured} total={total} pool={pool} moreHref="/products" />
       </Box>
 
-      <Box sx={{ mt: { xs: 5, md: 8 } }}>
+      <Box component="section" sx={{ mt: SECTION_GAP }}>
         <SupplierSection />
       </Box>
     </Container>

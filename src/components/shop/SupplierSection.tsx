@@ -14,6 +14,7 @@ import { useTranslations } from 'next-intl';
 import { useCart } from '@/store/cart';
 import { useShopInfo } from '@/store/shop';
 import { money } from '@/lib/format';
+import { SHOP } from '@/theme/shop';
 
 export default function SupplierSection() {
   const t = useTranslations('home');
@@ -27,7 +28,7 @@ export default function SupplierSection() {
       sx={{
         position: 'relative',
         overflow: 'hidden',
-        borderRadius: 5,
+        borderRadius: SHOP.radius.lg,
         bgcolor: '#191a1f',
         color: '#fff',
         p: { xs: 3, md: 6 },

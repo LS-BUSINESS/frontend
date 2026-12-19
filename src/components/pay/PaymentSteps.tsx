@@ -1,7 +1,6 @@
 'use client';
 
 import Box from '@mui/material/Box';
-import Card from '@mui/material/Card';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import QrCodeScannerOutlined from '@mui/icons-material/QrCodeScannerOutlined';
@@ -10,7 +9,9 @@ import AccountBalanceOutlined from '@mui/icons-material/AccountBalanceOutlined';
 import TaskAltOutlined from '@mui/icons-material/TaskAltOutlined';
 import CheckOutlined from '@mui/icons-material/CheckOutlined';
 import { useTranslations } from 'next-intl';
+import Panel from '@/components/shop/ui/Panel';
 import type { OrderStatus } from '@/lib/api/types';
+import { SHOP } from '@/theme/shop';
 
 /** Index of the step the customer is on (0-3), or 4 when everything is done. */
 function currentStep(status: OrderStatus, linked: boolean): number {
@@ -30,8 +31,7 @@ export default function PaymentSteps({ status, linked }: { status: OrderStatus; 
   ];
 
   return (
-    <Card sx={{ p: { xs: 2.5, md: 3 } }}>
-      <Typography variant="h6" fontWeight={800} sx={{ mb: 2 }}>{t('stepsTitle')}</Typography>
+    <Panel title={t('stepsTitle')}>
       <Stack spacing={0}>
         {steps.map((s, i) => {
           const done = i < active;
@@ -41,12 +41,12 @@ export default function PaymentSteps({ status, linked }: { status: OrderStatus; 
               {i < 3 && (
                 <Box sx={{
                   position: 'absolute', left: 19, top: 42, bottom: 4, width: 2, borderRadius: 1,
-                  bgcolor: done ? 'success.main' : '#ececf0',
+                  bgcolor: done ? 'success.main' : SHOP.line,
                 }} />
               )}
               <Box sx={{
                 width: 40, height: 40, borderRadius: '50%', flexShrink: 0, display: 'grid', placeItems: 'center',
-                bgcolor: done ? 'success.main' : current ? 'primary.main' : '#f4f4f6',
+                bgcolor: done ? 'success.main' : current ? 'primary.main' : SHOP.canvas,
                 color: done || current ? '#fff' : 'text.secondary',
                 boxShadow: current ? '0 0 0 6px rgba(255,109,51,.15)' : 'none',
                 transition: 'all .3s',
@@ -64,6 +64,6 @@ export default function PaymentSteps({ status, linked }: { status: OrderStatus; 
           );
         })}
       </Stack>
-    </Card>
+    </Panel>
   );
 }

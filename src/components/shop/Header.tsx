@@ -8,21 +8,22 @@ import Badge from '@mui/material/Badge';
 import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
 import IconButton from '@mui/material/IconButton';
-import InputAdornment from '@mui/material/InputAdornment';
-import TextField from '@mui/material/TextField';
-import Toolbar from '@mui/material/Toolbar';
+import InputBase from '@mui/material/InputBase';
+import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import SearchOutlined from '@mui/icons-material/SearchOutlined';
 import ShoppingBagOutlined from '@mui/icons-material/ShoppingBagOutlined';
+import VerifiedOutlined from '@mui/icons-material/VerifiedOutlined';
 import { useTranslations } from 'next-intl';
+import LogoMark from './LogoMark';
 import ModeToggle from './ModeToggle';
+import { useCategories } from './useCategories';
 import { useCartCount } from '@/store/cart';
 import { useShopInfo } from '@/store/shop';
+import { SHOP } from '@/theme/shop';
 
-export default function Header() {
+function SearchBox() {
   const t = useTranslations('header');
-  const shop = useShopInfo();
-  const count = useCartCount();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -38,67 +39,102 @@ export default function Header() {
     router.push(q ? `/products?search=${encodeURIComponent(q)}` : '/products');
   };
 
-  const search = (
-    <Box component="form" onSubmit={submit} sx={{ flex: 1, maxWidth: 520 }}>
-      <TextField
+  return (
+    <Box component="form" onSubmit={submit} role="search"
+      sx={{
+        flex: 1, maxWidth: 560, display: 'flex', alignItems: 'center', gap: 1, height: 44, px: 2,
+        bgcolor: SHOP.canvas, border: `1px solid ${SHOP.line}`, borderRadius: SHOP.radius.pill, transition: 'border-color .2s, box-shadow .2s',
+        '&:focus-within': { borderColor: 'primary.main', boxShadow: '0 0 0 3px rgba(255,109,51,.15)', bgcolor: '#fff' },
+      }}>
+      <SearchOutlined fontSize="small" sx={{ color: SHOP.muted }} />
+      <InputBase
         fullWidth
-        size="small"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={t('searchPlaceholder')}
         inputProps={{ 'aria-label': t('searchPlaceholder'), enterKeyHint: 'search' }}
-        InputProps={{
-          startAdornment: (
-            <InputAdornment position="start">
-              <SearchOutlined fontSize="small" sx={{ color: 'text.secondary' }} />
-            </InputAdornment>
-          ),
-          sx: { bgcolor: '#f7f7f8' },
-        }}
+        sx={{ fontSize: 14.5 }}
       />
     </Box>
   );
+}
+
+function CategoryNav() {
+  const t = useTranslations('products');
+  const categories = useCategories();
+  const pathname = usePathname();
+  const active = useSearchParams().get('category');
+  const onProducts = pathname === '/products';
+
+  const items = [{ key: 'all', label: t('title'), href: '/products', on: onProducts && !active },
+    ...(categories ?? []).map((c) => ({ key: c.slug, label: c.name, href: `/products?category=${c.slug}`, on: onProducts && active === c.slug }))];
 
   return (
-    <AppBar
-      position="sticky"
-      color="inherit"
-      sx={{ bgcolor: 'rgba(255,255,255,0.92)', backdropFilter: 'blur(10px)', borderBottom: '1px solid #ececf0' }}
-    >
+    <Stack component="nav" direction="row" spacing={3} className="scroll-x" sx={{ display: { xs: 'none', md: 'flex' }, height: 44, alignItems: 'stretch' }}>
+      {items.map((i) => (
+        <Box key={i.key} component={Link} href={i.href}
+          sx={{
+            display: 'flex', alignItems: 'center', whiteSpace: 'nowrap', fontSize: 14, fontWeight: i.on ? 700 : 550,
+            color: i.on ? SHOP.ink : SHOP.muted, borderBottom: '2px solid', borderColor: i.on ? 'primary.main' : 'transparent',
+            transition: 'color .15s', '&:hover': { color: SHOP.ink },
+          }}>
+          {i.label}
+        </Box>
+      ))}
+    </Stack>
+  );
+}
+
+export default function Header() {
+  const t = useTranslations();
+  const shop = useShopInfo();
+  const count = useCartCount();
+
+  return (
+    <AppBar position="sticky" color="inherit" elevation={0}
+      sx={{ bgcolor: 'rgba(255,255,255,.94)', backdropFilter: 'saturate(1.4) blur(12px)', borderBottom: `1px solid ${SHOP.line}` }}>
+      <Box sx={{ bgcolor: SHOP.ink, color: '#f3ede8' }}>
+        <Container maxWidth="lg">
+          <Stack direction="row" spacing={0.75} alignItems="center" justifyContent="center" sx={{ height: 32 }}>
+            <VerifiedOutlined sx={{ fontSize: 15, color: '#ffb08f' }} />
+            <Typography fontSize={12.5} noWrap>{t('footer.about')}</Typography>
+          </Stack>
+        </Container>
+      </Box>
+
       <Container maxWidth="lg">
-        <Toolbar disableGutters sx={{ gap: 2, minHeight: { xs: 60, md: 70 } }}>
-          <Box component={Link} href="/" sx={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+        <Stack direction="row" alignItems="center" spacing={{ xs: 1.5, md: 3 }} sx={{ height: { xs: 60, md: 72 } }}>
+          <Stack component={Link} href="/" direction="row" spacing={1.25} alignItems="center" sx={{ flexShrink: 0 }}>
+            <LogoMark size={38} />
             <Box sx={{ lineHeight: 1 }}>
-              <Typography fontWeight={750} fontSize={{ xs: 16, md: 18 }} lineHeight={1.1}>
-                {shop.shopName}
-              </Typography>
-              <Typography fontSize={11} color="text.secondary" sx={{ display: { xs: 'none', sm: 'block' } }}>
-                {t('official')}
-              </Typography>
+              <Typography fontWeight={800} fontSize={{ xs: 16, md: 18 }} letterSpacing="-0.02em" lineHeight={1.1}>{shop.shopName}</Typography>
+              <Typography fontSize={11} color={SHOP.muted} sx={{ display: { xs: 'none', sm: 'block' } }}>{t('header.official')}</Typography>
             </Box>
-          </Box>
+          </Stack>
 
-          <Box sx={{ display: { xs: 'none', md: 'flex' }, flex: 1, justifyContent: 'center' }}>{search}</Box>
-          <Box sx={{ flex: { xs: 1, md: 0 } }} />
+          <Box sx={{ display: { xs: 'none', md: 'flex' }, flex: 1, justifyContent: 'center' }}><SearchBox /></Box>
+          <Box sx={{ flex: 1, display: { md: 'none' } }} />
 
-          <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
-            <ModeToggle />
-          </Box>
+          <Box sx={{ display: { xs: 'none', sm: 'block' } }}><ModeToggle /></Box>
 
-          <IconButton component={Link} href="/cart" aria-label={t('cart')} sx={{ border: '1px solid #ececf0' }}>
-            <Badge badgeContent={count} color="primary" max={99}>
-              <ShoppingBagOutlined />
+          <IconButton component={Link} href="/cart" aria-label={t('header.cart')}
+            sx={{ width: 44, height: 44, bgcolor: SHOP.ink, color: '#fff', '&:hover': { bgcolor: 'primary.main' } }}>
+            <Badge badgeContent={count} color="primary" max={99}
+              sx={{ '& .MuiBadge-badge': { border: '2px solid #fff', fontWeight: 700, top: -4, right: -6 } }}>
+              <ShoppingBagOutlined fontSize="small" />
             </Badge>
           </IconButton>
-        </Toolbar>
+        </Stack>
 
-        <Box sx={{ display: { xs: 'flex', md: 'none' }, gap: 1, pb: 1.25, alignItems: 'center' }}>
-          {search}
-          <Box sx={{ display: { xs: 'block', sm: 'none' } }}>
-            <ModeToggle />
-          </Box>
-        </Box>
+        <Stack direction="row" spacing={1} alignItems="center" sx={{ display: { xs: 'flex', md: 'none' }, pb: 1.25 }}>
+          <SearchBox />
+          <Box sx={{ display: { sm: 'none' } }}><ModeToggle /></Box>
+        </Stack>
       </Container>
+
+      <Box sx={{ borderTop: `1px solid ${SHOP.line}`, display: { xs: 'none', md: 'block' } }}>
+        <Container maxWidth="lg"><CategoryNav /></Container>
+      </Box>
     </AppBar>
   );
 }

@@ -13,6 +13,7 @@ import { useTranslations } from 'next-intl';
 import { usePriceErrorText } from '@/components/shop/useCartQuote';
 import { money } from '@/lib/format';
 import type { CartQuote } from '@/lib/api/types';
+import { SHOP } from '@/theme/shop';
 
 export default function OrderSummary({ quote, loading, children }: { quote: CartQuote | null; loading: boolean; children?: ReactNode }) {
   const t = useTranslations('cart');
@@ -24,7 +25,7 @@ export default function OrderSummary({ quote, loading, children }: { quote: Cart
     </Stack>
   );
   return (
-    <Card sx={{ p: 3, position: { md: 'sticky' }, top: 90 }}>
+    <Card sx={{ p: 3, position: { md: 'sticky' }, top: 170, borderRadius: SHOP.radius.lg, borderColor: SHOP.line }}>
       <Typography variant="h6" fontWeight={800} sx={{ mb: 2 }}>{t('summary')}</Typography>
       {quote === null ? (
         <Stack spacing={1}><Skeleton /><Skeleton /><Skeleton height={40} /></Stack>

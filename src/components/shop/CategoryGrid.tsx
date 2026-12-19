@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Box from '@mui/material/Box';
 import Skeleton from '@mui/material/Skeleton';
+import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import BrushOutlined from '@mui/icons-material/BrushOutlined';
 import CleanHandsOutlined from '@mui/icons-material/CleanHandsOutlined';
@@ -13,8 +14,9 @@ import WaterDropOutlined from '@mui/icons-material/WaterDropOutlined';
 import WbSunnyOutlined from '@mui/icons-material/WbSunnyOutlined';
 import CategoryOutlined from '@mui/icons-material/CategoryOutlined';
 import type { Category } from '@/lib/api/types';
+import { SHOP, clampLines } from '@/theme/shop';
 
-const icons: Record<string, JSX.Element> = {
+const ICONS: Record<string, JSX.Element> = {
   cleansers: <CleanHandsOutlined />,
   toners: <OpacityOutlined />,
   'serums-essences': <WaterDropOutlined />,
@@ -24,45 +26,41 @@ const icons: Record<string, JSX.Element> = {
   makeup: <BrushOutlined />,
 };
 
+const TILE = { xs: 64, md: 84 };
+
+/** Horizontal rail of round category tiles (scrolls on small screens). */
 export default function CategoryGrid({ categories }: { categories: Category[] | null }) {
   return (
-    <Box
-      className="scroll-x"
-      sx={{ display: 'grid', gridAutoFlow: 'column', gridAutoColumns: { xs: '42%', sm: '24%', md: '1fr' }, gap: 1.5, pb: 1 }}
-    >
-      {(categories ?? Array.from({ length: 7 }, () => null)).map((c, i) =>
-        c ? (
-          <Box
-            key={c.id}
-            component={Link}
-            href={`/products?category=${c.slug}`}
-            sx={{
-              border: '1px solid #ececf0',
-              borderRadius: 3,
-              p: 2,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 1.25,
-              transition: 'all .2s',
-              '&:hover': { borderColor: 'primary.main', boxShadow: '0 8px 20px rgba(255,109,51,.12)' },
-            }}
-          >
-            <Box sx={{ width: 42, height: 42, borderRadius: 2.5, display: 'grid', placeItems: 'center', bgcolor: '#fff1eb', color: 'primary.main' }}>
-              {icons[c.slug] ?? <CategoryOutlined />}
-            </Box>
-            <Box>
-              <Typography fontWeight={650} fontSize={14}>
-                {c.name}
-              </Typography>
-              <Typography fontSize={12} color="text.secondary">
-                {c.productCount}
-              </Typography>
-            </Box>
+    // A scrolling row clips overflow on both axes, so the padding leaves room for the hover lift
+    // and shadow; the negative margins cancel it out so the row still lines up with the page.
+    <Box className="scroll-x" sx={{
+      display: 'flex', gap: { xs: 2, md: 3 }, justifyContent: { md: 'space-between' },
+      pt: 1.5, pb: 3, px: 2.5, mt: -1.5, mb: -2, mx: -2.5,
+    }}>
+      {(categories ?? Array.from({ length: 7 }, () => null)).map((c, i) => (c ? (
+        <Stack key={c.id} component={Link} href={`/products?category=${c.slug}`} alignItems="center" spacing={1}
+          sx={{
+            width: { xs: 76, md: 104 }, flexShrink: 0, textAlign: 'center',
+            '&:hover .tile': { bgcolor: 'primary.main', color: '#fff', transform: 'translateY(-3px)', boxShadow: '0 8px 18px rgba(255,109,51,.25)' },
+          }}>
+          <Box className="tile" sx={{
+            width: TILE, height: TILE, borderRadius: '50%', display: 'grid', placeItems: 'center',
+            bgcolor: SHOP.tint, color: 'primary.main', border: `1px solid ${SHOP.tintStrong}`,
+            transition: 'all .2s ease', '& svg': { fontSize: { xs: 26, md: 32 } },
+          }}>
+            {ICONS[c.slug] ?? <CategoryOutlined />}
           </Box>
-        ) : (
-          <Skeleton key={i} variant="rounded" height={112} sx={{ borderRadius: 3 }} />
-        ),
-      )}
+          <Box>
+            <Typography fontWeight={650} fontSize={13.5} lineHeight={1.3} sx={clampLines(2)}>{c.name}</Typography>
+            <Typography fontSize={12} color={SHOP.muted}>{c.productCount}</Typography>
+          </Box>
+        </Stack>
+      ) : (
+        <Stack key={i} alignItems="center" spacing={1} sx={{ width: { xs: 76, md: 104 }, flexShrink: 0 }}>
+          <Skeleton variant="circular" sx={{ width: TILE, height: TILE }} />
+          <Skeleton width="70%" />
+        </Stack>
+      )))}
     </Box>
   );
 }

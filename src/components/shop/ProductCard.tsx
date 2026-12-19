@@ -2,93 +2,142 @@
 
 import Link from 'next/link';
 import Box from '@mui/material/Box';
-import Card from '@mui/material/Card';
-import Chip from '@mui/material/Chip';
+import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
-import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import AddShoppingCartOutlined from '@mui/icons-material/AddShoppingCartOutlined';
+import AddRounded from '@mui/icons-material/AddRounded';
 import { useSnackbar } from 'notistack';
 import { useTranslations } from 'next-intl';
 import ProductImage from './ProductImage';
 import PriceBlock from './PriceBlock';
+import CornerSash from './ui/CornerSash';
 import { useCart } from '@/store/cart';
-import type { Product } from '@/lib/api/types';
+import type { Mode, Product } from '@/lib/api/types';
+import { SHOP, clampLines } from '@/theme/shop';
+
+/** What the card needs to know about a product in the current buying mode. */
+export function productState(product: Product, mode: Mode) {
+  const wholesale = mode === 'WHOLESALE';
+  const onSale = !wholesale && product.salePrice != null && product.salePrice < product.retailPrice;
+  return {
+    wholesale,
+    onSale,
+    salePct: onSale ? Math.round((1 - product.salePrice! / product.retailPrice) * 100) : 0,
+    minQty: wholesale ? product.moq : 1,
+    available: wholesale ? product.stock >= product.moq * product.unitsPerBox : product.stock > 0,
+  };
+}
+
+/** Devices with a real pointer get the slide-up pill; touch screens get a round button that is always shown. */
+const HOVER = '@media (hover: hover) and (pointer: fine)';
+const TOUCH = '@media (hover: none), (pointer: coarse)';
+
+function Badge({ children, tone }: { children: string; tone: 'sale' | 'dark' }) {
+  return (
+    <Box component="span" sx={{
+      width: 'fit-content', maxWidth: '100%', px: { xs: 0.75, sm: 0.875 }, py: 0.3, borderRadius: SHOP.radius.xs,
+      bgcolor: tone === 'sale' ? 'primary.main' : SHOP.ink, color: '#fff',
+      fontSize: { xs: 10.5, sm: 11.5 }, fontWeight: 700, lineHeight: 1.4, whiteSpace: 'nowrap',
+      overflow: 'hidden', textOverflow: 'ellipsis', boxShadow: '0 1px 3px rgba(0,0,0,.08)',
+    }}>
+      {children}
+    </Box>
+  );
+}
+
+function QuickAdd({ label, onAdd }: { label: string; onAdd: () => void }) {
+  return (
+    <>
+      <Button
+        onClick={onAdd}
+        variant="contained"
+        startIcon={<AddRounded />}
+        aria-label={label}
+        className="quick-add"
+        sx={{
+          display: 'none',
+          [HOVER]: {
+            display: 'inline-flex', position: 'absolute', left: 10, right: 10, bottom: 10, height: 38,
+            borderRadius: SHOP.radius.pill, bgcolor: 'rgba(25,26,31,.92)', backdropFilter: 'blur(6px)', fontSize: 13.5,
+            opacity: 0, transform: 'translateY(6px)', transition: 'opacity .2s, transform .2s',
+            '&:hover': { bgcolor: 'primary.main' }, '&:focus-visible': { opacity: 1, transform: 'none' },
+          },
+        }}
+      >
+        {label}
+      </Button>
+      <IconButton
+        onClick={onAdd}
+        aria-label={label}
+        sx={{
+          display: 'none',
+          [TOUCH]: {
+            display: 'inline-flex', position: 'absolute', right: 8, bottom: 8, width: 40, height: 40,
+            bgcolor: '#fff', color: SHOP.ink, boxShadow: '0 2px 10px rgba(25,26,31,.18)',
+            '&:active': { bgcolor: 'primary.main', color: '#fff', transform: 'scale(.94)' },
+          },
+        }}
+      >
+        <AddRounded />
+      </IconButton>
+    </>
+  );
+}
 
 export default function ProductCard({ product }: { product: Product }) {
   const t = useTranslations();
   const mode = useCart((s) => s.mode);
   const add = useCart((s) => s.add);
   const { enqueueSnackbar } = useSnackbar();
-  const onSale = mode === 'RETAIL' && product.salePrice != null && product.salePrice < product.retailPrice;
-  const pct = onSale ? Math.round((1 - product.salePrice! / product.retailPrice) * 100) : 0;
-  const minQty = mode === 'WHOLESALE' ? product.moq : 1;
-  const available = mode === 'WHOLESALE' ? product.stock >= product.moq * product.unitsPerBox : product.stock > 0;
+  const s = productState(product, mode);
+  const href = `/products/${product.id}`;
 
   const quickAdd = () => {
-    add(product, minQty);
+    add(product, s.minQty);
     enqueueSnackbar(t('common.added'), { variant: 'success' });
   };
 
   return (
-    <Card
-      sx={{
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        transition: 'transform .2s ease, box-shadow .2s ease',
-        '&:hover': { transform: 'translateY(-3px)', boxShadow: '0 10px 28px rgba(16,24,40,0.10)' },
-      }}
-    >
-      <Box component={Link} href={`/products/${product.id}`} sx={{ position: 'relative', p: 1.25, pb: 0 }}>
-        <ProductImage src={product.images[0]} alt={product.name} brand={product.brand} />
-        <Stack direction="row" spacing={0.75} sx={{ position: 'absolute', top: 18, left: 18 }}>
-          {onSale && <Chip size="small" color="primary" label={`-${pct}%`} />}
-          {mode === 'WHOLESALE' && (
-            <Chip size="small" label={t('product.moqBadge', { n: product.moq })}
-              sx={{ bgcolor: '#191a1f', color: '#fff' }} />
-          )}
-          {!available && <Chip size="small" label={t('common.outOfStock')} sx={{ bgcolor: '#fff' }} />}
+    <Stack sx={{
+      height: '100%', bgcolor: SHOP.surface, borderRadius: { xs: '14px', sm: SHOP.radius.md }, overflow: 'hidden', border: `1px solid ${SHOP.line}`,
+      [HOVER]: {
+        transition: 'box-shadow .25s ease, transform .25s ease',
+        '& img': { transition: 'transform .5s ease' },
+        '&:hover': { boxShadow: SHOP.shadow.lift, transform: 'translateY(-2px)' },
+        '&:hover .quick-add': { opacity: 1, transform: 'none' },
+        '&:hover img': { transform: 'scale(1.04)' },
+      },
+    }}>
+      <Box sx={{ position: 'relative', overflow: 'hidden' }}>
+        <Box component={Link} href={href} aria-label={s.available ? product.name : `${product.name} · ${t('common.outOfStock')}`}
+          sx={{ display: 'block', opacity: s.available ? 1 : 0.55 }}>
+          <ProductImage src={product.images[0]} alt={product.name} brand={product.brand} radius={0} />
+        </Box>
+
+        {/* badges sit top-right so the top-left corner stays free for the out-of-stock sash */}
+        <Stack spacing={0.5} alignItems="flex-end"
+          sx={{ position: 'absolute', top: { xs: 8, sm: 10 }, right: { xs: 8, sm: 10 }, left: 56, pointerEvents: 'none' }}>
+          {s.onSale && <Badge tone="sale">{`-${s.salePct}%`}</Badge>}
+          {s.wholesale && <Badge tone="dark">{t('product.moqBadge', { n: product.moq })}</Badge>}
         </Stack>
+
+        {!s.available && <CornerSash tone="dark" label={t('common.outOfStock')} />}
+
+        {s.available && <QuickAdd label={t('common.addToCart')} onAdd={quickAdd} />}
       </Box>
-      <Stack sx={{ p: 1.75, pt: 1.5, flex: 1 }} spacing={0.75}>
-        <Typography fontSize={12} color="text.secondary" fontWeight={600} letterSpacing={0.3}>
+
+      <Stack spacing={{ xs: 0.25, sm: 0.5 }} sx={{ p: { xs: 1.25, sm: 1.5, md: 2 }, flex: 1 }}>
+        <Typography fontSize={{ xs: 10.5, sm: 11.5 }} color={SHOP.muted} fontWeight={700} letterSpacing="0.06em" textTransform="uppercase" noWrap>
           {product.brand}
         </Typography>
-        <Typography
-          component={Link}
-          href={`/products/${product.id}`}
-          fontWeight={600}
-          fontSize={14.5}
-          sx={{
-            display: '-webkit-box',
-            WebkitLineClamp: 2,
-            WebkitBoxOrient: 'vertical',
-            overflow: 'hidden',
-            minHeight: 42,
-            '&:hover': { color: 'primary.main' },
-          }}
-        >
+        <Typography component={Link} href={href} fontWeight={600} fontSize={{ xs: 13.5, sm: 14.5 }} lineHeight={1.35}
+          sx={{ ...clampLines(2), minHeight: '2.7em', '&:hover': { color: 'primary.main' } }}>
           {product.name}
         </Typography>
         <Box sx={{ flex: 1 }} />
-        <Stack direction="row" alignItems="flex-end" justifyContent="space-between" spacing={1}>
-          <PriceBlock product={product} mode={mode} />
-          <Tooltip title={t('common.addToCart')}>
-            <span>
-              <IconButton
-                onClick={quickAdd}
-                disabled={!available}
-                aria-label={t('common.addToCart')}
-                sx={{ bgcolor: '#191a1f', color: '#fff', '&:hover': { bgcolor: 'primary.main' }, '&.Mui-disabled': { bgcolor: '#e5e7eb' } }}
-              >
-                <AddShoppingCartOutlined fontSize="small" />
-              </IconButton>
-            </span>
-          </Tooltip>
-        </Stack>
+        <Box sx={{ pt: 0.75 }}><PriceBlock product={product} mode={mode} size="sm" /></Box>
       </Stack>
-    </Card>
+    </Stack>
   );
 }

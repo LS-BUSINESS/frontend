@@ -10,6 +10,7 @@ import Typography from '@mui/material/Typography';
 import { useTranslations } from 'next-intl';
 import type { Tier } from '@/lib/api/types';
 import { money } from '@/lib/format';
+import { SHOP } from '@/theme/shop';
 
 /** 1–4 boxes $X | 5–9 boxes $Y | 10+ boxes $Z — highlights the tier of the current quantity. */
 export default function TierTable({ tiers, unitsPerBox, activeQty }: { tiers: Tier[]; unitsPerBox: number; activeQty?: number }) {
@@ -19,8 +20,8 @@ export default function TierTable({ tiers, unitsPerBox, activeQty }: { tiers: Ti
     activeQty != null && activeQty >= tier.minBoxes && (tier.maxBoxes == null || activeQty <= tier.maxBoxes);
 
   return (
-    <Box sx={{ border: '1px solid #ececf0', borderRadius: 3, overflow: 'hidden' }}>
-      <Typography fontWeight={700} fontSize={14} sx={{ px: 2, py: 1.25, bgcolor: '#fafafb', borderBottom: '1px solid #ececf0' }}>
+    <Box sx={{ border: `1px solid ${SHOP.line}`, borderRadius: SHOP.radius.md, overflow: 'hidden', bgcolor: '#fff' }}>
+      <Typography fontWeight={700} fontSize={14} sx={{ px: 2, py: 1.25, bgcolor: SHOP.canvas, borderBottom: `1px solid ${SHOP.line}` }}>
         {t('tierTitle')}
       </Typography>
       <Table size="small">

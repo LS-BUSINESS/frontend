@@ -59,7 +59,12 @@
     "supplierBenefit2": "ផលិតផលពិតប្រាកដ មានស្តុកជានិច្ច",
     "supplierBenefit3": "បង់ប្រាក់ងាយស្រួលតាម KHQR",
     "supplierCta": "ប្តូរទៅតម្លៃលក់ដុំ",
-    "supplierContact": "ជជែកតាម Telegram"
+    "supplierContact": "ជជែកតាម Telegram",
+    "tickerTitle": "ទំនិញថ្មីៗ និងមានស្តុក",
+    "tickerNew": "ទំនិញថ្មី",
+    "tickerInStock": "មានក្នុងស្តុក",
+    "spotlight": "ផលិតផលពិសេស",
+    "hot": "HOT"
   },
   "products": {
     "title": "ផលិតផលទាំងអស់",
@@ -176,7 +181,6 @@
     "notFoundText": "តំណភ្ជាប់មិនត្រឹមត្រូវ ឬផុតសុពលភាព។",
     "noBot": "Telegram bot មិនទាន់បានកំណត់។ សូមទាក់ទងហាង។",
     "linked": "បានភ្ជាប់ជាមួយ Telegram ហើយ",
-    "live": "ធ្វើបច្ចុប្បន្នភាពស្វ័យប្រវត្តិ",
     "downloadFailed": "មិនអាចទាញយករូបភាពបានទេ"
   },
   "order": {
