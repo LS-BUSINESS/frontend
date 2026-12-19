@@ -134,6 +134,7 @@ export interface MopField {
 export interface MopSettingsResponse {
   fields: MopField[];
   hasStaticKhqrImage: boolean;
+  hasShopLogo: boolean;
   hasSeedData: boolean;
 }
 
@@ -150,6 +151,14 @@ export const adminSettingsApi = {
   },
   deleteKhqrImage: () => adminApi.delete<MopSettingsResponse>('/admin/settings/khqr-image').then((r) => r.data),
   fetchKhqrImageBlob: () => adminApi.get<Blob>('/admin/settings/khqr-image', { responseType: 'blob' }).then((r) => r.data),
+  uploadShopLogo: (file: File) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return adminApi.post<MopSettingsResponse>('/admin/settings/shop-logo', fd, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }).then((r) => r.data);
+  },
+  deleteShopLogo: () => adminApi.delete<MopSettingsResponse>('/admin/settings/shop-logo').then((r) => r.data),
   testTelegram: () => adminApi.post<{ sentCount: number; targetCount: number }>('/admin/settings/telegram/test').then((r) => r.data),
   removeSeedData: () => adminApi.post<{ bannersDeleted: number; productsDeleted: number; categoriesDeleted: number }>('/admin/settings/seed-data/remove').then((r) => r.data),
 };

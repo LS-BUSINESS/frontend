@@ -184,12 +184,6 @@ function PayView() {
                 <Alert severity="warning" sx={{ borderRadius: 3 }}>{t('pay.noBot')}</Alert>
               )
             )}
-            {pending && shop.paymentLink && (
-              <Button size="large" variant="outlined" color="primary" startIcon={<LinkOutlined />}
-                href={shop.paymentLink} target="_blank" rel="noopener noreferrer">
-                Pay via Bank Link
-              </Button>
-            )}
             <Stack direction="row" spacing={1.25}>
               <Button fullWidth variant="outlined" color="inherit" startIcon={<FlipOutlined />} onClick={() => setFlipped((f) => !f)}>
                 {t('pay.flip')}

@@ -26,6 +26,7 @@ import { useSnackbar } from 'notistack';
 import { useTranslations } from 'next-intl';
 import EmptyState from '@/components/shop/EmptyState';
 import OrderSummary from '@/components/shop/OrderSummary';
+import BackArrow from '@/components/common/BackArrow';
 import ProductGridSkeleton from '@/components/shop/ProductGridSkeleton';
 import { useCartQuote } from '@/components/shop/useCartQuote';
 import { shopApi } from '@/lib/api/public';
@@ -110,7 +111,15 @@ export default function CheckoutPage() {
 
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 2, md: 4 } }}>
-      <Button component={Link} href="/cart" color="inherit" sx={{ mb: 1 }}>← {t('cart.title')}</Button>
+      <Button
+        component={Link}
+        href="/cart"
+        color="inherit"
+        startIcon={<BackArrow />}
+        sx={{ mb: 1, ml: -1, color: 'text.secondary', fontWeight: 600, '&:hover': { color: 'text.primary', bgcolor: 'transparent' } }}
+      >
+        {t('cart.title')}
+      </Button>
       <Typography variant="h4" fontWeight={800} fontSize={{ xs: 24, md: 32 }} sx={{ mb: 3 }}>{t('checkout.title')}</Typography>
 
       <Grid container spacing={3}>
@@ -133,7 +142,7 @@ export default function CheckoutPage() {
                   error={!!fieldState.error} helperText={fieldState.error?.message ?? `${field.value?.length ?? 0}/500`} />
               )} />
 
-              <Stack spacing={1.25} sx={{ p: 2, borderRadius: 3, bgcolor: '#fff6f1', border: '1px solid #ffd9c7' }}>
+              <Stack spacing={1.25} sx={{ p: 2, borderRadius: '14px', bgcolor: '#fff6f1', border: '1px solid #ffd9c7' }}>
                 <Stack direction="row" spacing={1.25} alignItems="flex-start">
                   <StorefrontOutlined sx={{ color: 'primary.main', fontSize: 20, mt: '2px' }} />
                   <Typography fontSize={14}>{t('checkout.pickupNote')}</Typography>
@@ -145,12 +154,12 @@ export default function CheckoutPage() {
               </Stack>
 
               {quote && !quote.valid && (
-                <Alert severity="warning" sx={{ borderRadius: 3 }}
+                <Alert severity="warning" sx={{ borderRadius: '14px' }}
                   action={<Button color="inherit" component={Link} href="/cart">{t('cart.title')}</Button>}>
                   {t('checkout.cartInvalid')}
                 </Alert>
               )}
-              {submitError && <Alert severity="error" sx={{ borderRadius: 3 }}>{submitError}</Alert>}
+              {submitError && <Alert severity="error" sx={{ borderRadius: '14px' }}>{submitError}</Alert>}
 
               <Button type="submit" size="large" variant="contained" disabled={!canSubmit || isSubmitting}
                 startIcon={isSubmitting ? <CircularProgress size={18} color="inherit" /> : undefined}>

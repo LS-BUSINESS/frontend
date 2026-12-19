@@ -29,6 +29,7 @@ import ProductImage from '@/components/shop/ProductImage';
 import QuantityPicker from '@/components/shop/QuantityPicker';
 import { useCartQuote, usePriceErrorText } from '@/components/shop/useCartQuote';
 import OrderSummary from '@/components/shop/OrderSummary';
+import BackArrow from '@/components/common/BackArrow';
 import { useCart, useCartHydrated } from '@/store/cart';
 import ProductGridSkeleton from '@/components/shop/ProductGridSkeleton';
 import type { Mode } from '@/lib/api/types';
@@ -256,6 +257,15 @@ export default function CartPage() {
 
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 2, md: 4 } }}>
+      <Button
+        component={Link}
+        href="/products"
+        color="inherit"
+        startIcon={<BackArrow />}
+        sx={{ mb: 1, ml: -1, color: 'text.secondary', fontWeight: 600, '&:hover': { color: 'text.primary', bgcolor: 'transparent' } }}
+      >
+        {t('cart.continueShopping')}
+      </Button>
       <Box sx={{ mb: 3 }}>
         <Typography variant="h4" fontWeight={800} fontSize={{ xs: 24, md: 32 }}>{t('cart.title')}</Typography>
         <Typography color="text.secondary" fontSize={14}>
@@ -267,10 +277,6 @@ export default function CartPage() {
         <CartModeSection sectionMode="RETAIL" />
         <CartModeSection sectionMode="WHOLESALE" />
       </Stack>
-
-      <Box sx={{ mt: 2 }}>
-        <Button component={Link} href="/products" color="inherit">← {t('cart.continue')}</Button>
-      </Box>
     </Container>
   );
 }

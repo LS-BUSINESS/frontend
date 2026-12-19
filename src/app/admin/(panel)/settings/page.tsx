@@ -33,9 +33,11 @@ import DeleteOutlineOutlined from '@mui/icons-material/DeleteOutlineOutlined';
 import SaveOutlined from '@mui/icons-material/SaveOutlined';
 import { useSnackbar } from 'notistack';
 import ConfirmDialog from '@/components/common/ConfirmDialog';
+import LogoMark from '@/components/shop/LogoMark';
 import { authApi, adminSettingsApi, adminStatsApi, type MopField } from '@/lib/api/admin';
 import { errorMessage, forceLogout } from '@/lib/api/client';
 import { useAdminAuth } from '@/lib/adminSession';
+import { useShop } from '@/store/shop';
 import { dateTime } from '@/lib/format';
 import type { BotStatus, LoginLog, Page } from '@/lib/api/types';
 
@@ -389,8 +391,11 @@ const FIELD_LABELS: Record<string, string> = {
 
 function MopSettingsCard() {
   const { enqueueSnackbar } = useSnackbar();
+  const logoRef = useRef<HTMLInputElement>(null);
   const [fields, setFields] = useState<MopField[]>([]);
   const [draft, setDraft] = useState<Record<string, string>>({});
+  const [hasShopLogo, setHasShopLogo] = useState(false);
+  const [logoBusy, setLogoBusy] = useState(false);
   const [hasSeedData, setHasSeedData] = useState(false);
   const [confirmSeedOpen, setConfirmSeedOpen] = useState(false);
   const [removingSeed, setRemovingSeed] = useState(false);
@@ -400,6 +405,7 @@ function MopSettingsCard() {
   const load = useCallback(async () => {
     try {
       const res = await adminSettingsApi.get();
+      setHasShopLogo(Boolean(res.hasShopLogo));
       setHasSeedData(Boolean(res.hasSeedData));
       const editable = res.fields.filter((f) => FIELD_LABELS[f.key]);
       setFields(editable);
@@ -430,6 +436,7 @@ function MopSettingsCard() {
         }
       });
       await adminSettingsApi.update(values, []);
+      await useShop.getState().refresh();
       enqueueSnackbar('Mode of Operation settings saved', { variant: 'success' });
       await load();
     } catch (err) {
@@ -448,6 +455,35 @@ function MopSettingsCard() {
       enqueueSnackbar(errorMessage(err), { variant: 'error' });
     } finally {
       setTesting(false);
+    }
+  };
+
+  const onUploadLogo = async (file: File) => {
+    setLogoBusy(true);
+    try {
+      await adminSettingsApi.uploadShopLogo(file);
+      await useShop.getState().refresh();
+      enqueueSnackbar('Shop logo updated', { variant: 'success' });
+      await load();
+    } catch (err) {
+      enqueueSnackbar(errorMessage(err), { variant: 'error' });
+    } finally {
+      setLogoBusy(false);
+      if (logoRef.current) logoRef.current.value = '';
+    }
+  };
+
+  const onResetLogo = async () => {
+    setLogoBusy(true);
+    try {
+      await adminSettingsApi.deleteShopLogo();
+      await useShop.getState().refresh();
+      enqueueSnackbar('Shop logo reset to default', { variant: 'success' });
+      await load();
+    } catch (err) {
+      enqueueSnackbar(errorMessage(err), { variant: 'error' });
+    } finally {
+      setLogoBusy(false);
     }
   };
 
@@ -502,6 +538,32 @@ function MopSettingsCard() {
         onConfirm={() => void removeSeed()}
         onClose={() => setConfirmSeedOpen(false)}
       />
+      <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} justifyContent="space-between" spacing={1.5}
+        sx={{ mb: 2.5, p: 1.5, borderRadius: 2.5, bgcolor: '#fafafa', border: '1px solid #ececf0' }}>
+        <Stack direction="row" spacing={1.5} alignItems="center">
+          <LogoMark size={44} />
+          <Box>
+            <Typography fontWeight={700} fontSize={14}>Shop Logo</Typography>
+            <Typography fontSize={12.5} color="text.secondary">
+              {hasShopLogo ? 'Custom logo active across storefront, admin, and tab icon.' : 'Using default shop logo.'}
+            </Typography>
+          </Box>
+        </Stack>
+        <Stack direction="row" spacing={1}>
+          <Button variant="outlined" size="small" disabled={logoBusy}
+            startIcon={logoBusy ? <CircularProgress size={14} color="inherit" /> : <UploadFileOutlined />}
+            onClick={() => logoRef.current?.click()}>
+            {hasShopLogo ? 'Change Logo' : 'Upload Logo'}
+          </Button>
+          {hasShopLogo && (
+            <Button variant="outlined" color="inherit" size="small" disabled={logoBusy} onClick={() => void onResetLogo()}>
+              Reset Default
+            </Button>
+          )}
+          <input ref={logoRef} type="file" hidden accept="image/png,image/jpeg,image/webp"
+            onChange={(e) => e.target.files?.[0] && void onUploadLogo(e.target.files[0])} />
+        </Stack>
+      </Stack>
       <Grid container spacing={2}>
         {fields.map((f) => (
           <Grid key={f.key} size={{ xs: 12, md: 6 }}>

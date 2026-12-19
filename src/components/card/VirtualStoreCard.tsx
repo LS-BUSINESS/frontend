@@ -13,7 +13,6 @@ import {
 import { flushSync } from 'react-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { toPng } from 'html-to-image';
-import LogoMark from '@/components/shop/LogoMark';
 import { useCountdown } from '@/hooks/useCountdown';
 import { money, dateShort } from '@/lib/format';
 import type { Mode, OrderStatus } from '@/lib/api/types';
@@ -84,12 +83,6 @@ const card = {
     expired: '—',
   } as Record<Visual, string>,
 };
-
-function Brand({ logo, size = 28 }: { logo?: string | null; size?: number }) {
-  if (!logo) return <LogoMark size={size} metallic />;
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={logo} alt="" width={size} height={size} style={{ borderRadius: 8, objectFit: 'cover' }} />;
-}
 
 function Waves() {
   return (
@@ -183,7 +176,6 @@ function FrontFace(p: FaceProps & { className: string; animated?: boolean }) {
       {p.animated && <div className={styles.sheen} />}
       <div className={styles.top}>
         <div className={styles.brand}>
-          <Brand logo={p.logo} />
           <div style={{ minWidth: 0 }}>
             <div className={styles.shopName}>{p.shopName}</div>
             <div className={styles.official}>{card.official}</div>
@@ -236,7 +228,6 @@ function BackFace(p: FaceProps & { className: string }) {
       <div className={styles.backFooter}>
         <span className={styles.backNote}>{card.showCard}</span>
         <span className={styles.miniBrand}>
-          <Brand logo={p.logo} size={16} />
           {p.shopName}
         </span>
       </div>

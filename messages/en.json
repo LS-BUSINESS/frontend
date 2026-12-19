@@ -137,7 +137,7 @@
     "phoneError": "Invalid phone number",
     "continue": "Continue to payment",
     "creating": "Creating your order...",
-    "pickupNote": "Delivery is available > delivery fee will be arranged with the shop owner on Telegram after payment.",
+    "pickupNote": "Delivery is available. Please chat with the shop owner on Telegram after payment to arrange delivery and delivery fee.",
     "payNote": "Your order is reserved for {minutes} minutes for payment.",
     "cartInvalid": "Some items in your cart need attention",
     "outOfStock": "A product just went out of stock"

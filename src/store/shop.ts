@@ -17,6 +17,7 @@ interface ShopState {
   info: ShopInfo;
   loaded: boolean;
   load: () => Promise<void>;
+  refresh: () => Promise<void>;
 }
 
 /** Shop name, contacts and bot username from GET /api/shop (loaded once). */
@@ -25,6 +26,9 @@ export const useShop = create<ShopState>()((set, get) => ({
   loaded: false,
   load: async () => {
     if (get().loaded) return;
+    await get().refresh();
+  },
+  refresh: async () => {
     try {
       const info = await shopApi.info();
       set({ info: { ...fallback, ...info }, loaded: true });

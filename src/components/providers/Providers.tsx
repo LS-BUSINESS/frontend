@@ -11,6 +11,7 @@ import { useAdminAuth } from '@/lib/adminSession';
 
 export default function Providers({ children }: { children: ReactNode }) {
   const loadShop = useShop((s) => s.load);
+  const logoUrl = useShop((s) => s.info.logoUrl);
 
   useEffect(() => {
     // persisted stores are rehydrated after mount to avoid SSR hydration mismatches
@@ -18,6 +19,12 @@ export default function Providers({ children }: { children: ReactNode }) {
     useAdminAuth.persist.rehydrate();
     void loadShop();
   }, [loadShop]);
+
+  useEffect(() => {
+    if (!logoUrl) return;
+    document.querySelectorAll<HTMLLinkElement>("link[rel='icon'], link[rel='apple-touch-icon']")
+      .forEach((el) => { el.href = logoUrl; });
+  }, [logoUrl]);
 
   return (
     <ThemeProvider theme={theme}>
