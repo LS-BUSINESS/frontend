@@ -5,6 +5,7 @@ import { NextResponse, type NextRequest } from 'next/server';
  * refresh token cookie or it has expired. API calls are still authorised by the backend.
  */
 const REFRESH_COOKIE = 'adm_rt';
+const PORTAL_COOKIE = 'adm_gate';
 
 function tokenExpiry(token: string): number | null {
   try {
@@ -18,6 +19,31 @@ function tokenExpiry(token: string): number | null {
 
 export function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+  const portalKey = process.env.ADMIN_PORTAL_KEY?.trim();
+  const token = req.cookies.get(REFRESH_COOKIE)?.value;
+  const exp = token ? tokenExpiry(token) : null;
+  const hasValidSession = Boolean(token && exp && exp >= Date.now());
+
+  if (portalKey) {
+    const keyParam = req.nextUrl.searchParams.get('key');
+    if (keyParam === portalKey) {
+      const cleanUrl = req.nextUrl.clone();
+      cleanUrl.searchParams.delete('key');
+      const res = NextResponse.redirect(cleanUrl);
+      res.cookies.set(PORTAL_COOKIE, portalKey, {
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/admin',
+        maxAge: 60 * 60 * 24,
+      });
+      return res;
+    }
+    const hasPortalGate = req.cookies.get(PORTAL_COOKIE)?.value === portalKey;
+    if (!hasPortalGate && !hasValidSession) {
+      return NextResponse.rewrite(new URL('/__not_found', req.url), { status: 404 });
+    }
+  }
+
   if (
     pathname.startsWith('/admin/login') ||
     pathname.startsWith('/admin/verify-pin') ||
@@ -25,9 +51,7 @@ export function middleware(req: NextRequest) {
   ) {
     return NextResponse.next();
   }
-  const token = req.cookies.get(REFRESH_COOKIE)?.value;
-  const exp = token ? tokenExpiry(token) : null;
-  if (!token || !exp || exp < Date.now()) {
+  if (!hasValidSession) {
     const url = req.nextUrl.clone();
     url.pathname = '/admin/login';
     url.search = `?next=${encodeURIComponent(pathname + search)}${token ? '&expired=1' : ''}`;

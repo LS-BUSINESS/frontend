@@ -121,7 +121,6 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   const nav = (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <Stack direction="row" spacing={1.25} alignItems="center" sx={{ px: 2.5, height: 64 }}>
-        <LogoMark size={32} />
         <Box sx={{ minWidth: 0 }}>
           <Typography fontWeight={800} fontSize={15} noWrap>{shop.shopName}</Typography>
           <Typography fontSize={11} color="text.secondary">Admin panel</Typography>
@@ -187,10 +186,8 @@ export default function AdminShell({ children }: { children: ReactNode }) {
               {NAV.slice().reverse().find((n) => isActive(n.href, n.exact))?.label ?? 'Admin'}
             </Typography>
             <Tooltip title={admin?.email ?? ''}>
-              <IconButton onClick={(e) => setMenu(e.currentTarget)} aria-label="Account menu">
-                <Avatar sx={{ width: 34, height: 34, bgcolor: '#191a1f', fontSize: 15 }}>
-                  {(admin?.name || admin?.email || 'A').charAt(0).toUpperCase()}
-                </Avatar>
+              <IconButton onClick={(e) => setMenu(e.currentTarget)} aria-label="Account menu" sx={{ p: 0.5 }}>
+                <LogoMark size={34} />
               </IconButton>
             </Tooltip>
             <Menu anchorEl={menu} open={!!menu} onClose={() => setMenu(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}>
