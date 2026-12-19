@@ -250,6 +250,8 @@ function StaticQrCard() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [hasImage, setHasImage] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [paymentLink, setPaymentLink] = useState('');
+  const [savingLink, setSavingLink] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
@@ -258,6 +260,8 @@ function StaticQrCard() {
     try {
       const res = await adminSettingsApi.get();
       setHasImage(res.hasStaticKhqrImage);
+      const linkField = res.fields.find((f) => f.key === 'khqr.paymentLink');
+      setPaymentLink(linkField?.value ?? '');
       if (res.hasStaticKhqrImage) {
         const blob = await adminSettingsApi.fetchKhqrImageBlob();
         setPreviewUrl((prev) => {
@@ -308,6 +312,19 @@ function StaticQrCard() {
     }
   };
 
+  const saveLink = async () => {
+    setSavingLink(true);
+    try {
+      await adminSettingsApi.update({ 'khqr.paymentLink': paymentLink.trim() }, []);
+      enqueueSnackbar('Payment link saved', { variant: 'success' });
+      await loadPreview();
+    } catch (err) {
+      enqueueSnackbar(errorMessage(err), { variant: 'error' });
+    } finally {
+      setSavingLink(false);
+    }
+  };
+
   return (
     <Card sx={{ p: 3, height: '100%' }}>
       <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
@@ -339,6 +356,19 @@ function StaticQrCard() {
         )}
         <input ref={fileRef} type="file" hidden accept="image/png,image/jpeg,image/webp"
           onChange={(e) => e.target.files?.[0] && void onUpload(e.target.files[0])} />
+      </Stack>
+      <Stack direction="row" spacing={1} sx={{ mt: 2 }}>
+        <TextField
+          fullWidth
+          size="small"
+          label="Payment Link (optional)"
+          placeholder="https://pay.ababank.com/..."
+          value={paymentLink}
+          onChange={(e) => setPaymentLink(e.target.value)}
+        />
+        <Button variant="outlined" size="small" disabled={savingLink} onClick={() => void saveLink()} sx={{ flexShrink: 0 }}>
+          {savingLink ? 'Saving…' : 'Save'}
+        </Button>
       </Stack>
     </Card>
   );

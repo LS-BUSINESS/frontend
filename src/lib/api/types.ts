@@ -35,6 +35,7 @@ export interface ShopInfo {
   telegram?: string;
   tiktok?: string;
   botUsername?: string;
+  paymentLink?: string;
   wholesaleMinOrder: number;
   orderTtlMinutes: number;
 }
