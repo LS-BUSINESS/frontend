@@ -23,6 +23,7 @@ import IconButton from '@mui/material/IconButton';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
+import BackArrow from '@/components/common/BackArrow';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import AddOutlined from '@mui/icons-material/AddOutlined';
@@ -228,7 +229,7 @@ export default function BulkAddPage() {
       <Stack spacing={2}>
         <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" spacing={1.5} alignItems={{ md: 'center' }}>
           <Box>
-            <Button component={Link} href="/admin/products" color="inherit" sx={{ ml: -1 }}>← Products</Button>
+            <Button component={Link} href="/admin/products" color="inherit" startIcon={<BackArrow />} sx={{ ml: -1 }}>Products</Button>
             <Typography color="text.secondary" fontSize={13.5}>
               Add many products at once. Every row is checked; valid rows are saved together and each row shows its result.
             </Typography>

@@ -33,6 +33,7 @@ import ChartCard from '@/components/admin/ChartCard';
 import DateRangeFilter, { presetRange, type DateRange } from '@/components/admin/DateRangeFilter';
 import OrderActionDialog, { type OrderAction } from '@/components/admin/OrderActionDialog';
 import StatusChip from '@/components/common/StatusChip';
+import ProductImage from '@/components/shop/ProductImage';
 import { adminOrdersApi, adminStatsApi } from '@/lib/api/admin';
 import { errorMessage, saveBlob } from '@/lib/api/client';
 import { dateTime, money } from '@/lib/format';
@@ -293,23 +294,55 @@ export default function DashboardPage() {
             subtitle="By paid revenue"
             loading={loading}
             empty={top.length === 0}
-            table={{ columns: ['Product', 'Revenue', 'Qty'], rows: top.map((p) => [p.name, money(p.revenue), p.qty]) }}
+            table={{
+              columns: ['Product', 'Revenue', 'Qty'],
+              rows: top.map((p) => [
+                <Stack key={`${p.productId ?? p.name}`} direction="row" spacing={1} alignItems="center">
+                  <Box sx={{ width: 24, height: 24, flexShrink: 0 }}>
+                    <ProductImage src={p.imageUrl} alt={p.name} radius={1} />
+                  </Box>
+                  <span>{p.name}</span>
+                </Stack>,
+                money(p.revenue),
+                p.qty,
+              ]),
+            }}
           >
-            <BarChart
-              layout="horizontal"
-              borderRadius={4}
-              yAxis={[{
-                scaleType: 'band' as const,
-                data: top.map((p) => p.name),
-                valueFormatter: (v: string, ctx) => (ctx.location === 'tick' && v.length > 20 ? `${v.slice(0, 19)}…` : v),
-              }]}
-              xAxis={[{ valueFormatter: shortUsd }]}
-              series={[{ data: top.map((p) => p.revenue), label: 'Revenue', color: SERIES[0], valueFormatter: usd }]}
-              grid={{ vertical: true }}
-              margin={{ left: 172, right: 20, top: 10, bottom: 28 }}
-              slotProps={{ legend: { hidden: true } }}
-              sx={AXIS_SX}
-            />
+            <Box sx={{ position: 'relative', height: '100%' }}>
+              <BarChart
+                layout="horizontal"
+                borderRadius={4}
+                yAxis={[{
+                  scaleType: 'band' as const,
+                  data: top.map((p) => p.name),
+                  valueFormatter: (v: string, ctx) => (ctx.location === 'tick' && v.length > 18 ? `${v.slice(0, 17)}…` : v),
+                }]}
+                xAxis={[{ valueFormatter: shortUsd }]}
+                series={[{ data: top.map((p) => p.revenue), label: 'Revenue', color: SERIES[0], valueFormatter: usd }]}
+                grid={{ vertical: true }}
+                margin={{ left: 196, right: 20, top: 10, bottom: 28 }}
+                slotProps={{ legend: { hidden: true } }}
+                sx={AXIS_SX}
+              />
+              <Stack
+                justifyContent="space-around"
+                alignItems="center"
+                sx={{
+                  position: 'absolute',
+                  top: 10,
+                  bottom: 28,
+                  left: 2,
+                  width: 24,
+                  pointerEvents: 'none',
+                }}
+              >
+                {top.map((p, idx) => (
+                  <Box key={`${p.productId ?? p.name}-${idx}`} sx={{ width: 22, height: 22, flexShrink: 0 }}>
+                    <ProductImage src={p.imageUrl} alt={p.name} radius={1} />
+                  </Box>
+                ))}
+              </Stack>
+            </Box>
           </ChartCard>
         </Grid>
       </Grid>

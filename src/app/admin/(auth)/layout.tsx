@@ -5,8 +5,12 @@ import Card from '@mui/material/Card';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import LogoMark from '@/components/shop/LogoMark';
+import { DEFAULT_SHOP_NAME } from '@/lib/config';
 
-export const metadata: Metadata = { title: 'Admin', robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: { absolute: `${DEFAULT_SHOP_NAME} | Admin` },
+  robots: { index: false, follow: false },
+};
 
 export default function AdminAuthLayout({ children }: { children: ReactNode }) {
   return (

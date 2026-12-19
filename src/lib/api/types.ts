@@ -286,6 +286,7 @@ export interface DailyPoint {
 export interface TopProduct {
   productId: number | null;
   name: string;
+  imageUrl?: string | null;
   qty: number;
   units: number;
   revenue: number;

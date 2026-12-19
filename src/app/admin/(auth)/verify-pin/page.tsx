@@ -10,6 +10,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import LockOutlined from '@mui/icons-material/LockOutlined';
 import PinInput from '@/components/admin/PinInput';
+import BackArrow from '@/components/common/BackArrow';
 import { authApi } from '@/lib/api/admin';
 import { toApiError } from '@/lib/api/client';
 import { clearPinChallenge, readPinChallenge, safeNext, useAdminAuth } from '@/lib/adminSession';
@@ -106,8 +107,8 @@ function VerifyPin() {
         </>
       )}
 
-      <Button component={Link} href="/admin/login" color="inherit" onClick={() => clearPinChallenge()}>
-        ← Use a different account
+      <Button component={Link} href="/admin/login" color="inherit" startIcon={<BackArrow />} onClick={() => clearPinChallenge()}>
+        Use a different account
       </Button>
     </Stack>
   );
