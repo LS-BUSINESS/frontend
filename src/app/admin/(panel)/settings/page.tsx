@@ -32,6 +32,7 @@ import UploadFileOutlined from '@mui/icons-material/UploadFileOutlined';
 import DeleteOutlineOutlined from '@mui/icons-material/DeleteOutlineOutlined';
 import SaveOutlined from '@mui/icons-material/SaveOutlined';
 import { useSnackbar } from 'notistack';
+import ConfirmDialog from '@/components/common/ConfirmDialog';
 import { authApi, adminSettingsApi, adminStatsApi, type MopField } from '@/lib/api/admin';
 import { errorMessage, forceLogout } from '@/lib/api/client';
 import { useAdminAuth } from '@/lib/adminSession';
@@ -360,12 +361,16 @@ function MopSettingsCard() {
   const { enqueueSnackbar } = useSnackbar();
   const [fields, setFields] = useState<MopField[]>([]);
   const [draft, setDraft] = useState<Record<string, string>>({});
+  const [hasSeedData, setHasSeedData] = useState(false);
+  const [confirmSeedOpen, setConfirmSeedOpen] = useState(false);
+  const [removingSeed, setRemovingSeed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
 
   const load = useCallback(async () => {
     try {
       const res = await adminSettingsApi.get();
+      setHasSeedData(Boolean(res.hasSeedData));
       const editable = res.fields.filter((f) => FIELD_LABELS[f.key]);
       setFields(editable);
       const initial: Record<string, string> = {};
@@ -416,6 +421,23 @@ function MopSettingsCard() {
     }
   };
 
+  const removeSeed = async () => {
+    setRemovingSeed(true);
+    try {
+      const res = await adminSettingsApi.removeSeedData();
+      enqueueSnackbar(
+        `Removed seed data (${res.productsDeleted} products, ${res.categoriesDeleted} categories, ${res.bannersDeleted} banners)`,
+        { variant: 'success' }
+      );
+      setConfirmSeedOpen(false);
+      await load();
+    } catch (err) {
+      enqueueSnackbar(errorMessage(err), { variant: 'error' });
+    } finally {
+      setRemovingSeed(false);
+    }
+  };
+
   return (
     <Card sx={{ p: 3 }}>
       <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} spacing={1} sx={{ mb: 2 }}>
@@ -425,7 +447,13 @@ function MopSettingsCard() {
             Edit shop contact info, social links, and Telegram bot configuration live.
           </Typography>
         </Box>
-        <Stack direction="row" spacing={1}>
+        <Stack direction="row" spacing={1} flexWrap="wrap">
+          {hasSeedData && (
+            <Button variant="outlined" color="error" size="small" startIcon={<DeleteOutlineOutlined />}
+              onClick={() => setConfirmSeedOpen(true)}>
+              Remove Seed Data
+            </Button>
+          )}
           <Button variant="outlined" size="small" disabled={testing} onClick={() => void testBot()}>
             {testing ? 'Testing…' : 'Test Telegram'}
           </Button>
@@ -434,6 +462,16 @@ function MopSettingsCard() {
           </Button>
         </Stack>
       </Stack>
+      <ConfirmDialog
+        open={confirmSeedOpen}
+        title="Remove sample seed data?"
+        text="This deletes the 12 sample products, 3 sample banners, and unused sample categories so you can start fresh. Your admin account, MOP settings, and any custom products/categories you added will stay intact."
+        confirmLabel="Remove Seed Data"
+        danger
+        busy={removingSeed}
+        onConfirm={() => void removeSeed()}
+        onClose={() => setConfirmSeedOpen(false)}
+      />
       <Grid container spacing={2}>
         {fields.map((f) => (
           <Grid key={f.key} size={{ xs: 12, md: 6 }}>
