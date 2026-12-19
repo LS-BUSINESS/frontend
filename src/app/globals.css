@@ -36,3 +36,170 @@ a {
     display: none !important;
   }
 }
+
+@keyframes fantasyShimmer {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateX(240%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes fantasyFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes auroraDrift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate(-18px, 12px) scale(1.08);
+    opacity: 0.9;
+  }
+}
+
+@keyframes cardPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes snowFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(24px, 50vh, 0) rotate(180deg);
+  }
+  90% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(-18px, 110vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes ornamentSway {
+  0%,
+  100% {
+    transform: rotate(-3.5deg);
+  }
+  50% {
+    transform: rotate(3.5deg);
+  }
+}
+
+@keyframes starTwinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes sleighGlide {
+  0% {
+    transform: translate3d(-180px, 14px, 0) rotate(-3deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.95;
+  }
+  50% {
+    transform: translate3d(52vw, -16px, 0) rotate(2deg);
+    opacity: 1;
+  }
+  92% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(115vw, 10px, 0) rotate(-2deg);
+    opacity: 0;
+  }
+}
+
+@keyframes lightBlink {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes chimneySmoke {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.7);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(16px, -42px, 0) scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes headerDeerGlide {
+  0% {
+    transform: translate3d(-110px, 1px, 0) rotate(-3deg);
+    opacity: 0;
+  }
+  6% {
+    opacity: 0.95;
+  }
+  25% {
+    transform: translate3d(26vw, -2px, 0) rotate(2deg);
+  }
+  50% {
+    transform: translate3d(52vw, 1px, 0) rotate(-2deg);
+  }
+  75% {
+    transform: translate3d(78vw, -2px, 0) rotate(2deg);
+  }
+  94% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(106vw, 1px, 0) rotate(-2deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

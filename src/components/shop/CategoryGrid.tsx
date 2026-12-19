@@ -41,12 +41,21 @@ export default function CategoryGrid({ categories }: { categories: Category[] | 
         <Stack key={c.id} component={Link} href={`/products?category=${c.slug}`} alignItems="center" spacing={1}
           sx={{
             width: { xs: 76, md: 104 }, flexShrink: 0, textAlign: 'center',
-            '&:hover .tile': { bgcolor: 'primary.main', color: '#fff', transform: 'translateY(-3px)', boxShadow: '0 8px 18px rgba(255,109,51,.25)' },
+            animation: 'cardPopIn .45s cubic-bezier(0.22, 1, 0.36, 1) both',
+            animationDelay: `${i * 45}ms`,
+            '&:hover .tile': {
+              bgcolor: 'primary.main',
+              color: '#fff',
+              transform: 'translateY(-5px) scale(1.06)',
+              boxShadow: '0 12px 24px rgba(255,109,51,.32), 0 0 0 5px rgba(255,109,51,.12)',
+            },
+            '&:hover .tile svg': { transform: 'scale(1.08)' },
           }}>
           <Box className="tile" sx={{
             width: TILE, height: TILE, borderRadius: '50%', display: 'grid', placeItems: 'center',
             bgcolor: SHOP.tint, color: 'primary.main', border: `1px solid ${SHOP.tintStrong}`,
-            transition: 'all .2s ease', '& svg': { fontSize: { xs: 26, md: 32 } },
+            transition: 'all .3s cubic-bezier(0.22, 1, 0.36, 1)',
+            '& svg': { fontSize: { xs: 26, md: 32 }, transition: 'transform .3s cubic-bezier(0.22, 1, 0.36, 1)' },
           }}>
             {ICONS[c.slug] ?? <CategoryOutlined />}
           </Box>

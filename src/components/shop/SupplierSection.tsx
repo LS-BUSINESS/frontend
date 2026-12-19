@@ -36,6 +36,21 @@ export default function SupplierSection() {
           'radial-gradient(circle at 90% 10%, rgba(255,109,51,.35), transparent 40%), radial-gradient(circle at 0% 100%, rgba(255,255,255,.06), transparent 40%)',
       }}
     >
+      <Box
+        aria-hidden
+        sx={{
+          position: 'absolute',
+          top: -60,
+          right: -40,
+          width: 320,
+          height: 320,
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(255,109,51,.32) 0%, rgba(255,176,143,.12) 45%, transparent 72%)',
+          filter: 'blur(24px)',
+          pointerEvents: 'none',
+          animation: 'auroraDrift 7s ease-in-out infinite',
+        }}
+      />
       <Grid container spacing={4} alignItems="center">
         <Grid size={{ xs: 12, md: 7 }}>
           <Chip label={t('supplierTag')} size="small" sx={{ bgcolor: 'rgba(255,109,51,.18)', color: '#ffb08f', mb: 2 }} />
@@ -91,6 +106,13 @@ export default function SupplierSection() {
                   border: '1px solid rgba(255,255,255,.12)',
                   bgcolor: i === 2 ? 'rgba(255,109,51,.35)' : 'rgba(255,255,255,.06)',
                   display: 'grid', placeItems: 'center',
+                  transition: 'transform .35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .35s ease, border-color .35s ease',
+                  animation: i === 2 ? 'fantasyFloat 3.6s ease-in-out infinite' : undefined,
+                  '&:hover': {
+                    transform: 'translateY(-6px)',
+                    borderColor: 'rgba(255,109,51,.6)',
+                    boxShadow: '0 12px 28px rgba(255,109,51,.25)',
+                  },
                 }}>
                   <Inventory2Outlined sx={{ color: i === 2 ? '#fff' : '#9ca3af' }} />
                 </Box>

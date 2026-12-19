@@ -101,12 +101,18 @@ export default function ProductCard({ product }: { product: Product }) {
   return (
     <Stack sx={{
       height: '100%', bgcolor: SHOP.surface, borderRadius: { xs: '14px', sm: SHOP.radius.md }, overflow: 'hidden', border: `1px solid ${SHOP.line}`,
+      animation: 'cardPopIn .45s cubic-bezier(0.22, 1, 0.36, 1) both',
       [HOVER]: {
-        transition: 'box-shadow .25s ease, transform .25s ease',
-        '& img': { transition: 'transform .5s ease' },
-        '&:hover': { boxShadow: SHOP.shadow.lift, transform: 'translateY(-2px)' },
+        transition: 'box-shadow .35s cubic-bezier(0.22, 1, 0.36, 1), transform .35s cubic-bezier(0.22, 1, 0.36, 1), border-color .35s ease',
+        '& img': { transition: 'transform .6s cubic-bezier(0.22, 1, 0.36, 1)' },
+        '&:hover': {
+          borderColor: 'rgba(255, 109, 51, 0.38)',
+          boxShadow: '0 18px 38px -12px rgba(255, 109, 51, 0.24), 0 8px 20px rgba(25, 26, 31, 0.08)',
+          transform: 'translateY(-4px)',
+        },
         '&:hover .quick-add': { opacity: 1, transform: 'none' },
-        '&:hover img': { transform: 'scale(1.04)' },
+        '&:hover img': { transform: 'scale(1.06)' },
+        '&:hover .card-shimmer': { animation: 'fantasyShimmer .85s ease-out forwards' },
       },
     }}>
       <Box sx={{ position: 'relative', overflow: 'hidden' }}>
@@ -114,6 +120,17 @@ export default function ProductCard({ product }: { product: Product }) {
           sx={{ display: 'block', opacity: s.available ? 1 : 0.55 }}>
           <ProductImage src={product.images[0]} alt={product.name} brand={product.brand} radius={0} />
         </Box>
+        <Box
+          className="card-shimmer"
+          aria-hidden
+          sx={{
+            position: 'absolute',
+            inset: 0,
+            pointerEvents: 'none',
+            background: 'linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, rgba(255, 215, 195, 0.28) 58%, transparent 72%)',
+            transform: 'translateX(-140%) skewX(-22deg)',
+          }}
+        />
 
         {/* badges sit top-right so the top-left corner stays free for the out-of-stock sash */}
         <Stack spacing={0.5} alignItems="flex-end"

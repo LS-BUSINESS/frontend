@@ -45,7 +45,7 @@ export default function Footer() {
   ];
 
   return (
-    <Box component="footer" sx={{ bgcolor: '#191a1f', color: '#c9ccd3', mt: 8, pt: 6, pb: 4 }}>
+    <Box component="footer" sx={{ bgcolor: '#191a1f', color: '#c9ccd3', mt: 0, pt: 6, pb: 4, position: 'relative', zIndex: 1 }}>
       <Container maxWidth="lg">
         <Grid container spacing={4}>
           <Grid size={{ xs: 12, md: 4 }}>
