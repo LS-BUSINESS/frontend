@@ -27,6 +27,7 @@ export default function TelegramCard({ data, onChange }: { data: MopSettingsResp
     setSaving(true);
     try {
       onChange(await adminSettingsApi.update(form.changes()));
+      form.clearSecrets();
       setStatusKey((k) => k + 1);
       enqueueSnackbar('Telegram settings saved', { variant: 'success' });
     } catch (err) {

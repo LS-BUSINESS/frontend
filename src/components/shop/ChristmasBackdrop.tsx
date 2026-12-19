@@ -92,11 +92,20 @@ const MELODY: Array<[number, number, number]> = [
   [N.C4, N.C3, 4], [N.R, N.R, 2],
 ];
 
-function SnowflakeSvg({ size, color }: { size: number; color: string }) {
+function SnowflakeSvg({ size }: { size: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.9" strokeLinecap="round" aria-hidden>
-      <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" />
-      <path d="M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5M4.5 9.5L7 12l-2.5 2.5M19.5 9.5L17 12l2.5 2.5" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {/* Black outline frame */}
+      <g stroke="#191a1f" strokeWidth="3.8">
+        <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" />
+        <path d="M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5M4.5 9.5L7 12l-2.5 2.5M19.5 9.5L17 12l2.5 2.5" />
+      </g>
+      {/* Crisp white snow core */}
+      <g stroke="#ffffff" strokeWidth="1.9">
+        <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" />
+        <path d="M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5M4.5 9.5L7 12l-2.5 2.5M19.5 9.5L17 12l2.5 2.5" />
+      </g>
+      <circle cx="12" cy="12" r="2.2" fill="#ffffff" stroke="#191a1f" strokeWidth="1.1" />
     </svg>
   );
 }
@@ -325,11 +334,11 @@ export default function ChristmasBackdrop() {
               position: 'absolute',
               top: '-6vh',
               left: f.left,
-              filter: 'drop-shadow(0 1px 4px rgba(56, 189, 248, 0.45))',
+              filter: 'drop-shadow(0 1px 2px rgba(25, 26, 31, 0.22))',
               animation: `snowFall ${f.dur}s linear ${f.delay}s infinite`,
             }}
           >
-            <SnowflakeSvg size={f.size} color={f.color} />
+            <SnowflakeSvg size={f.size} />
           </Box>
         ))}
       </Box>

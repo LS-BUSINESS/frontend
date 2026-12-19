@@ -54,8 +54,8 @@ export function useFieldDraft(fields: MopField[]) {
   const initial = useMemo(() => Object.fromEntries(fields.map((f) => [f.key, initialValue(f)])), [fields]);
   const [draft, setDraft] = useState<Record<string, string>>(initial);
 
-  // Reset only when the saved values change, so e.g. a logo upload doesn't wipe unsaved edits.
-  const savedKey = JSON.stringify(initial);
+  // Reset when saved values or secret hints change (e.g. saving a bot token).
+  const savedKey = JSON.stringify(fields.map((f) => [f.key, initialValue(f), f.hasValue, f.hint ?? '']));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => setDraft(initial), [savedKey]);
 
@@ -68,11 +68,22 @@ export function useFieldDraft(fields: MopField[]) {
     return out;
   }, [draft, fields, initial]);
 
+  const clearSecrets = useCallback(() => {
+    setDraft((d) => {
+      const next = { ...d };
+      fields.forEach((f) => {
+        if (f.secret) next[f.key] = '';
+      });
+      return next;
+    });
+  }, [fields]);
+
   return {
     draft,
     set: (key: string, value: string) => setDraft((d) => ({ ...d, [key]: value })),
     dirty: Object.keys(changes()).length > 0,
     changes,
+    clearSecrets,
     reset: () => setDraft(initial),
   };
 }
