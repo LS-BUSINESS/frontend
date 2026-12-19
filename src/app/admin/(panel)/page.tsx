@@ -294,19 +294,7 @@ export default function DashboardPage() {
             subtitle="By paid revenue"
             loading={loading}
             empty={top.length === 0}
-            table={{
-              columns: ['Product', 'Revenue', 'Qty'],
-              rows: top.map((p) => [
-                <Stack key={`${p.productId ?? p.name}`} direction="row" spacing={1} alignItems="center">
-                  <Box sx={{ width: 24, height: 24, flexShrink: 0 }}>
-                    <ProductImage src={p.imageUrl} alt={p.name} radius={1} />
-                  </Box>
-                  <span>{p.name}</span>
-                </Stack>,
-                money(p.revenue),
-                p.qty,
-              ]),
-            }}
+            table={{ columns: ['Product', 'Revenue', 'Qty'], rows: top.map((p) => [p.name, money(p.revenue), p.qty]) }}
           >
             <Box sx={{ position: 'relative', height: '100%' }}>
               <BarChart
