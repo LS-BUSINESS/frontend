@@ -56,8 +56,7 @@ function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
-      <Typography variant="h5" fontWeight={800}>Sign in</Typography>
-      <Typography color="text.secondary" fontSize={14} sx={{ mb: 3 }}>Step 1 of 2 — email and password</Typography>
+      <Typography variant="h5" fontWeight={800} sx={{ mb: 3 }}>Sign in</Typography>
       <Stack spacing={2}>
         {params.get('expired') && !error && <Alert severity="info">Your session has expired. Please sign in again.</Alert>}
         {error && <Alert severity="error">{error}</Alert>}

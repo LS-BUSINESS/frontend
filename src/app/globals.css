@@ -194,6 +194,86 @@ a {
   }
 }
 
+@keyframes cloudDrift {
+  0% {
+    transform: translate3d(-220px, 0, 0);
+  }
+  100% {
+    transform: translate3d(110vw, 0, 0);
+  }
+}
+
+@keyframes giftDrop {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(-10deg) scale(0.85);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(16px, 42vh, 0) rotate(12deg) scale(1);
+    opacity: 1;
+  }
+  88% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(-10px, 84vh, 0) rotate(-8deg) scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes thunderFlash {
+  0%, 88%, 100% {
+    opacity: 0;
+  }
+  89% {
+    opacity: 0.42;
+  }
+  90.5% {
+    opacity: 0.08;
+  }
+  92% {
+    opacity: 0.65;
+  }
+  94.5% {
+    opacity: 0;
+  }
+}
+
+@keyframes lightningBolt {
+  0%, 88%, 100% {
+    opacity: 0;
+  }
+  89% {
+    opacity: 0.95;
+  }
+  90.5% {
+    opacity: 0.15;
+  }
+  92% {
+    opacity: 1;
+  }
+  94.5% {
+    opacity: 0;
+  }
+}
+
+@keyframes blizzardSnow {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(-110px, 110vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
