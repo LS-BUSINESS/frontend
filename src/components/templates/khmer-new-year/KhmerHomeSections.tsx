@@ -369,7 +369,7 @@ export function KhmerPromoBanner() {
         <Box
           component="img"
           src={KHMER_NEW_YEAR_CONFIG.assets.promoSkincare}
-          alt="Korean skincare bottles arranged on a traditional Khmer silver tray with jasmine garlands and perfumed water"
+          alt="Khmer local skincare bottles arranged on a traditional Khmer silver tray with jasmine garlands and perfumed water"
           loading="lazy"
           sx={{
             width: '100%',
