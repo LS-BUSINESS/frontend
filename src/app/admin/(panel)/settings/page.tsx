@@ -12,6 +12,7 @@ import SampleDataCard from '@/components/admin/settings/SampleDataCard';
 import { PasswordCard, PinCard } from '@/components/admin/settings/SecurityCards';
 import ShopProfileCard from '@/components/admin/settings/ShopProfileCard';
 import TelegramCard from '@/components/admin/settings/TelegramCard';
+import UiTemplateCard from '@/components/admin/settings/UiTemplateCard';
 import { useSettings } from '@/components/admin/settings/useSettings';
 import { useAdminAuth } from '@/lib/adminSession';
 
@@ -38,6 +39,10 @@ export default function SettingsPage() {
         </Grid>
         <Grid size={{ xs: 12, lg: 4 }}>
           {data ? <PaymentQrCard data={data} onChange={setData} /> : <CardSkeleton height={480} />}
+        </Grid>
+
+        <Grid size={12}>
+          {data ? <UiTemplateCard data={data} onChange={setData} /> : <CardSkeleton height={220} />}
         </Grid>
 
         <Grid size={12}>

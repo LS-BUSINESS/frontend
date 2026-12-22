@@ -18,7 +18,7 @@ const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', displ
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${DEFAULT_SHOP_NAME} Store`, template: `%s · ${DEFAULT_SHOP_NAME}` },
+  title: { default: `${DEFAULT_SHOP_NAME}`, template: `%s · ${DEFAULT_SHOP_NAME}` },
   description: 'Authentic Cambodia Local skincare in Phnom Penh. Retail and wholesale, pay with KHQR.',
   icons: {
     icon: '/shop-profile.jpg',
