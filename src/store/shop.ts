@@ -9,6 +9,7 @@ const fallback: ShopInfo = {
   shopName: DEFAULT_SHOP_NAME,
   siteUrl: SITE_URL,
   currency: 'USD',
+  uiTemplate: 'none',
   wholesaleMinOrder: 300,
   orderTtlMinutes: 30,
 };

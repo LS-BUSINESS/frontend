@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
+import Stack from '@mui/material/Stack';
 import { useTranslations } from 'next-intl';
 import BannerCarousel from '@/components/shop/BannerCarousel';
 import CategoryGrid from '@/components/shop/CategoryGrid';
@@ -13,6 +14,12 @@ import SupplierSection from '@/components/shop/SupplierSection';
 import TrustStrip from '@/components/shop/TrustStrip';
 import SectionHeading from '@/components/shop/ui/SectionHeading';
 import { useCategories } from '@/components/shop/useCategories';
+import {
+  TemplateHomeAfterCategories,
+  TemplateHomeAfterSupplier,
+  TemplateHomeCategoryAction,
+  TemplateHomeHero,
+} from '@/components/templates/TemplateSlots';
 import { shopApi } from '@/lib/api/public';
 import type { Mode, Product } from '@/lib/api/types';
 import { useCart } from '@/store/cart';
@@ -62,14 +69,20 @@ export default function HomePage() {
 
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 2, md: 4 } }}>
-      <BannerCarousel mode={mode} />
+      <TemplateHomeHero fallback={<BannerCarousel mode={mode} />} />
 
       <Box sx={{ mt: { xs: 2, md: 3 } }}><TrustStrip /></Box>
       <Box sx={{ mt: { xs: 2, md: 3 } }}><RecentTicker /></Box>
 
       <Box component="section" sx={{ mt: SECTION_GAP }}>
-        <SectionHeading title={t('home.categories')} />
+        <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={2}>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <SectionHeading title={t('home.categories')} />
+          </Box>
+          <TemplateHomeCategoryAction />
+        </Stack>
         <CategoryGrid categories={categories} />
+        <TemplateHomeAfterCategories />
       </Box>
 
       <Box component="section" sx={{ mt: SECTION_GAP }}><ProductSpotlight /></Box>
@@ -82,6 +95,8 @@ export default function HomePage() {
       <Box component="section" sx={{ mt: SECTION_GAP }}>
         <SupplierSection />
       </Box>
+
+      <TemplateHomeAfterSupplier />
     </Container>
   );
 }

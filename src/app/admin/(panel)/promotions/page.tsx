@@ -37,6 +37,7 @@ import LocalOfferOutlined from '@mui/icons-material/LocalOfferOutlined';
 import SearchOutlined from '@mui/icons-material/SearchOutlined';
 import { useSnackbar } from 'notistack';
 import ProductImage from '@/components/shop/ProductImage';
+import UiTemplateCard from '@/components/admin/settings/UiTemplateCard';
 import { adminProductsApi, adminPromotionsApi } from '@/lib/api/admin';
 import { errorMessage } from '@/lib/api/client';
 import { dateTime, money } from '@/lib/format';
@@ -281,6 +282,8 @@ export default function AdminPromotionsPage() {
           Add Event Promotion
         </Button>
       </Stack>
+
+      <UiTemplateCard />
 
       {loading ? (
         <Card sx={{ p: 6, textAlign: 'center' }}>

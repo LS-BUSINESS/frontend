@@ -145,7 +145,7 @@ export const adminCatalogApi = {
 
 export interface MopField {
   key: string;
-  section: 'CONTACT' | 'SOCIAL' | 'TELEGRAM' | 'PAYMENT';
+  section: 'CONTACT' | 'SOCIAL' | 'TELEGRAM' | 'PAYMENT' | 'APPEARANCE';
   type: string;
   value: string | null;
   secret: boolean;

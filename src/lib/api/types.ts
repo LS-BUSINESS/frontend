@@ -37,6 +37,7 @@ export interface ShopInfo {
   botUsername?: string;
   paymentLink?: string;
   logoUrl?: string;
+  uiTemplate?: string;
   wholesaleMinOrder: number;
   orderTtlMinutes: number;
 }
