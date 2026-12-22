@@ -136,6 +136,7 @@ export default function ProductCard({ product }: { product: Product }) {
         <Stack spacing={0.5} alignItems="flex-end"
           sx={{ position: 'absolute', top: { xs: 8, sm: 10 }, right: { xs: 8, sm: 10 }, left: 56, pointerEvents: 'none' }}>
           {s.onSale && <Badge tone="sale">{`-${s.salePct}%`}</Badge>}
+          {s.onSale && product.promoEvent && <Badge tone="dark">{product.promoEvent}</Badge>}
           {s.wholesale && <Badge tone="dark">{t('product.moqBadge', { n: product.moq })}</Badge>}
         </Stack>
 

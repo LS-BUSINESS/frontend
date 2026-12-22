@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Button from '@mui/material/Button';
+import ToggleButton from '@mui/material/ToggleButton';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import CircularProgress from '@mui/material/CircularProgress';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
@@ -43,16 +45,36 @@ export default function ProductFormDialog({ open, product, categories, onClose, 
 }) {
   const fullScreen = useMediaQuery('(max-width:700px)');
   const { enqueueSnackbar } = useSnackbar();
-  const { control, handleSubmit, reset, watch, formState: { errors, isSubmitting } } = useForm<ProductFormValues>({
+  const { control, handleSubmit, reset, watch, setValue, formState: { errors, isSubmitting } } = useForm<ProductFormValues>({
     resolver: zodResolver(productFormSchema),
     defaultValues: emptyProductForm(),
   });
+  const [discountMode, setDiscountMode] = useState<'PRICE' | 'PERCENT'>('PRICE');
+  const [discountPct, setDiscountPct] = useState('');
 
   useEffect(() => {
-    if (open) reset(product ? productToForm(product) : emptyProductForm());
+    if (open) {
+      reset(product ? productToForm(product) : emptyProductForm());
+      setDiscountMode('PRICE');
+      setDiscountPct('');
+    }
   }, [open, product, reset]);
 
+  const retailNum = Number(watch('retailPrice')) || 0;
+  const saleVal = watch('salePrice');
   const unitsPerBox = Number(watch('unitsPerBox')) || undefined;
+
+  // Recalculate salePrice when retailPrice changes in PERCENT mode
+  useEffect(() => {
+    if (discountMode !== 'PERCENT') return;
+    const pct = Number(discountPct);
+    if (!discountPct.trim() || Number.isNaN(pct) || pct <= 0 || pct >= 100 || retailNum <= 0) {
+      setValue('salePrice', '', { shouldValidate: true });
+      return;
+    }
+    const calc = Math.max(0, retailNum * (1 - pct / 100)).toFixed(2);
+    setValue('salePrice', calc, { shouldValidate: true });
+  }, [discountMode, discountPct, retailNum, setValue]);
 
   const submit = async (v: ProductFormValues) => {
     try {
@@ -92,7 +114,60 @@ export default function ProductFormDialog({ open, product, categories, onClose, 
               )} />
             </Grid>
             <Grid size={{ xs: 6, sm: 4 }}>{text('retailPrice', 'Retail price *', { props: price })}</Grid>
-            <Grid size={{ xs: 6, sm: 4 }}>{text('salePrice', 'Sale price', { props: price, hint: 'Empty = no sale' })}</Grid>
+            <Grid size={{ xs: 6, sm: 4 }}>
+              <Stack direction="row" spacing={0.75} alignItems="flex-start">
+                {discountMode === 'PRICE' ? (
+                  <Controller name="salePrice" control={control} render={({ field }) => (
+                    <TextField
+                      {...field}
+                      label="Discount / Sale price"
+                      fullWidth
+                      size="small"
+                      error={!!errors.salePrice}
+                      helperText={
+                        errors.salePrice?.message ??
+                        (retailNum > 0 && Number(field.value) > 0 && Number(field.value) < retailNum
+                          ? `${Math.round((1 - Number(field.value) / retailNum) * 100)}% off`
+                          : 'Empty = no discount')
+                      }
+                      InputProps={{ startAdornment: <InputAdornment position="start">$</InputAdornment> }}
+                      inputProps={{ inputMode: 'decimal' }}
+                    />
+                  )} />
+                ) : (
+                  <TextField
+                    label="Discount (%)"
+                    fullWidth
+                    size="small"
+                    value={discountPct}
+                    onChange={(e) => setDiscountPct(e.target.value)}
+                    error={!!errors.salePrice}
+                    helperText={
+                      errors.salePrice?.message ??
+                      (saleVal && retailNum > 0 ? `Actual sale price: $${saleVal}` : 'Enter % (1–99)')
+                    }
+                    InputProps={{ endAdornment: <InputAdornment position="end">%</InputAdornment> }}
+                    inputProps={{ inputMode: 'decimal' }}
+                  />
+                )}
+                <ToggleButtonGroup
+                  size="small"
+                  exclusive
+                  value={discountMode}
+                  onChange={(_, v) => {
+                    if (!v) return;
+                    setDiscountMode(v);
+                    if (v === 'PERCENT' && retailNum > 0 && Number(saleVal) > 0 && Number(saleVal) < retailNum) {
+                      setDiscountPct(String(Math.round((1 - Number(saleVal) / retailNum) * 100)));
+                    }
+                  }}
+                  sx={{ height: 40, flexShrink: 0 }}
+                >
+                  <ToggleButton value="PRICE" sx={{ px: 1.1, fontWeight: 700 }}>$</ToggleButton>
+                  <ToggleButton value="PERCENT" sx={{ px: 1.1, fontWeight: 700 }}>%</ToggleButton>
+                </ToggleButtonGroup>
+              </Stack>
+            </Grid>
             <Grid size={{ xs: 4 }}>{text('stock', 'Stock (pcs) *', { props: intProps })}</Grid>
             <Grid size={{ xs: 4 }}>{text('unitsPerBox', 'Pcs per box', { props: intProps })}</Grid>
             <Grid size={{ xs: 4 }}>{text('moq', 'MOQ (boxes)', { props: intProps })}</Grid>

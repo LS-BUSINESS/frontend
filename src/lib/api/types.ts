@@ -60,6 +60,13 @@ export interface Product {
   retailPrice: number;
   salePrice: number | null;
   price: number;
+  discountType?: 'PERCENT' | 'PRICE' | null;
+  discountValue?: number | null;
+  promoEvent?: string | null;
+  promoStartsAt?: string | null;
+  promoEndsAt?: string | null;
+  onPromotion?: boolean;
+  promotionStatus?: 'NONE' | 'SCHEDULED' | 'ACTIVE' | 'EXPIRED';
   unitsPerBox: number;
   moq: number;
   stock: number;
@@ -194,6 +201,40 @@ export interface OrderStatusResponse {
   confirmedAt: string | null;
   telegramLinked: boolean;
   serverTime: string;
+}
+
+export interface PromoProductSummary {
+  id: number;
+  name: string;
+  brand: string;
+  image: string | null;
+  retailPrice: number;
+  computedSalePrice: number | null;
+}
+
+export interface PromotionEvent {
+  id: number;
+  name: string;
+  discountType: 'PERCENT' | 'PRICE';
+  discountValue: number;
+  startsAt: string | null;
+  endsAt: string | null;
+  enabled: boolean;
+  status: 'ACTIVE' | 'SCHEDULED' | 'EXPIRED' | 'DISABLED';
+  productIds: number[];
+  products: PromoProductSummary[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PromotionEventInput {
+  name: string;
+  discountType: 'PERCENT' | 'PRICE';
+  discountValue: number;
+  startsAt?: string | null;
+  endsAt?: string | null;
+  enabled?: boolean;
+  productIds: number[];
 }
 
 // ---------------------------------------------------------------- admin

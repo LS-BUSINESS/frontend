@@ -28,6 +28,7 @@ import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined';
 import Inventory2Outlined from '@mui/icons-material/Inventory2Outlined';
 import PlaylistAddOutlined from '@mui/icons-material/PlaylistAddOutlined';
 import CategoryOutlined from '@mui/icons-material/CategoryOutlined';
+import LocalOfferOutlined from '@mui/icons-material/LocalOfferOutlined';
 import ViewCarouselOutlined from '@mui/icons-material/ViewCarouselOutlined';
 import SettingsOutlined from '@mui/icons-material/SettingsOutlined';
 import LogoutOutlined from '@mui/icons-material/LogoutOutlined';
@@ -45,6 +46,7 @@ const NAV = [
   { href: '/admin/orders', label: 'Orders', icon: <ReceiptLongOutlined />, badge: true },
   { href: '/admin/products', label: 'Products', icon: <Inventory2Outlined />, exact: true },
   { href: '/admin/products/new', label: 'Bulk add products', icon: <PlaylistAddOutlined /> },
+  { href: '/admin/promotions', label: 'Promotions', icon: <LocalOfferOutlined /> },
   { href: '/admin/categories', label: 'Categories', icon: <CategoryOutlined /> },
   { href: '/admin/banners', label: 'Banners', icon: <ViewCarouselOutlined /> },
   { href: '/admin/settings', label: 'Settings', icon: <SettingsOutlined /> },

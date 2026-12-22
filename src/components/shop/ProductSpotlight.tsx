@@ -19,11 +19,13 @@ import type { Mode, Product } from '@/lib/api/types';
 import { useCart } from '@/store/cart';
 import { SHOP, clampLines } from '@/theme/shop';
 
-const POOL_SIZE = 24;
+const POOL_SIZE = 48;
 const SLIDES = 5;
 const INTERVAL_MS = 6000;
 const SWIPE_PX = 40;
 const HEIGHT = { xs: 250, sm: 280, md: 320 };
+
+const isPromo = (p: Product) => Boolean(p.onPromotion) || (p.salePrice != null && p.salePrice < p.retailPrice);
 
 function shuffle<T>(list: T[]): T[] {
   const a = [...list];
@@ -34,13 +36,13 @@ function shuffle<T>(list: T[]): T[] {
   return a;
 }
 
-/** A few random products that can be bought now in the current mode. `null` while loading. */
+/** Active promotion / discounted products for the HOT spotlight. `null` while loading. */
 function useSpotlight(mode: Mode) {
   const [items, setItems] = useState<Product[] | null>(null);
   useEffect(() => {
     let alive = true;
     shopApi.products({ sort: 'newest', size: POOL_SIZE, mode })
-      .then((page) => alive && setItems(shuffle(page.content.filter((p) => productState(p, mode).available)).slice(0, SLIDES)))
+      .then((page) => alive && setItems(shuffle(page.content.filter((p) => isPromo(p) && productState(p, mode).available)).slice(0, SLIDES)))
       .catch(() => alive && setItems([]));
     return () => {
       alive = false;
@@ -83,9 +85,16 @@ function Slide({ product, mode, active }: { product: Product; mode: Mode; active
         '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
       }}>
       <Stack justifyContent="center" sx={{ p: { xs: 2, sm: 3, md: 5 }, pl: { xs: 4, sm: 4, md: 6 }, minWidth: 0 }}>
-        <Typography fontSize={{ xs: 10.5, md: 12 }} fontWeight={700} letterSpacing="0.08em" textTransform="uppercase" color="primary.main" noWrap>
-          {product.brand}
-        </Typography>
+        <Stack direction="row" spacing={1} alignItems="center">
+          <Typography fontSize={{ xs: 10.5, md: 12 }} fontWeight={700} letterSpacing="0.08em" textTransform="uppercase" color="primary.main" noWrap>
+            {product.brand}
+          </Typography>
+          {product.promoEvent && (
+            <Box component="span" sx={{ px: 0.9, py: 0.2, borderRadius: SHOP.radius.xs, bgcolor: 'primary.main', color: '#fff', fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap' }}>
+              {product.promoEvent}
+            </Box>
+          )}
+        </Stack>
         <Typography component={Link} href={href} tabIndex={focusable} fontWeight={800} letterSpacing="-0.02em" lineHeight={1.2}
           sx={{ fontSize: { xs: 17, sm: 22, md: 28 }, mt: 0.5, ...clampLines(2), '&:hover': { color: 'primary.main' } }}>
           {product.name}

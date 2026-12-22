@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import dayjs from 'dayjs';
 import Box from '@mui/material/Box';
 import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
@@ -16,21 +15,22 @@ import { useCart } from '@/store/cart';
 import { money } from '@/lib/format';
 import { SHOP, clampLines, stripSx } from '@/theme/shop';
 
-const FETCH_SIZE = 12;
-const NEW_FOR_DAYS = 14;
+const FETCH_SIZE = 48;
 const SECONDS_PER_ITEM = 5;
 /** Same row height as a trust-strip item, so the two strips line up. */
 const HEIGHT = 68;
 /** Short lists are repeated so one copy is wider than the screen and the loop has no gap. */
 const MIN_ITEMS = 8;
 
-/** Newest products that can be bought right now in the current mode. `null` while loading. */
+const isPromo = (p: Product) => Boolean(p.onPromotion) || (p.salePrice != null && p.salePrice < p.retailPrice);
+
+/** Active promotion / discounted products that can be bought right now. `null` while loading. */
 function useRecentInStock(mode: Mode) {
   const [items, setItems] = useState<Product[] | null>(null);
   useEffect(() => {
     let alive = true;
     shopApi.products({ sort: 'newest', size: FETCH_SIZE, mode })
-      .then((page) => alive && setItems(page.content.filter((p) => productState(p, mode).available)))
+      .then((page) => alive && setItems(page.content.filter((p) => isPromo(p) && productState(p, mode).available)))
       .catch(() => alive && setItems([]));
     return () => {
       alive = false;
@@ -41,7 +41,10 @@ function useRecentInStock(mode: Mode) {
 
 function TickerItem({ product, mode, hidden }: { product: Product; mode: Mode; hidden?: boolean }) {
   const t = useTranslations();
-  const isNew = dayjs().diff(product.createdAt, 'day') < NEW_FOR_DAYS;
+  const pct = product.salePrice != null && product.retailPrice > 0
+    ? Math.round((1 - product.salePrice / product.retailPrice) * 100)
+    : 0;
+  const badgeText = product.promoEvent || (pct > 0 ? `-${pct}%` : t('home.hot'));
   const price = mode === 'WHOLESALE' ? `${money(product.wholesaleFromPrice)} ${t('product.perBox')}` : money(product.price);
 
   return (
@@ -52,9 +55,9 @@ function TickerItem({ product, mode, hidden }: { product: Product; mode: Mode; h
       }}>
       <Box component="span" sx={{
         px: 0.875, py: 0.25, borderRadius: SHOP.radius.xs, fontSize: 11.5, fontWeight: 700, whiteSpace: 'nowrap',
-        bgcolor: isNew ? 'primary.main' : '#ecfdf3', color: isNew ? '#fff' : '#15803d',
+        bgcolor: 'primary.main', color: '#fff',
       }}>
-        {isNew ? t('home.tickerNew') : t('home.tickerInStock')}
+        {badgeText}
       </Box>
       <Box sx={{ maxWidth: 220 }}>
         <Typography className="name" fontSize={13.5} fontWeight={600} lineHeight={1.3} sx={{ ...clampLines(1), transition: 'color .15s' }}>

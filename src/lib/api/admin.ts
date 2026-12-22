@@ -16,6 +16,8 @@ import type {
   PinChallenge,
   Product,
   ProductInput,
+  PromotionEvent,
+  PromotionEventInput,
   Stats,
   TokenPair,
   Uploaded,
@@ -87,6 +89,16 @@ export const adminProductsApi = {
     adminApi.patch<Product>(`/admin/products/${id}/active`, { active }).then((r) => r.data),
   remove: (id: number) => adminApi.delete(`/admin/products/${id}`),
   bulk: (rows: ProductInput[]) => adminApi.post<BulkResult>('/admin/products/bulk', rows).then((r) => r.data),
+  applyPromotion: (body: {
+    productIds: number[];
+    discountType: 'PERCENT' | 'PRICE';
+    discountValue: number;
+    promoEvent?: string | null;
+    promoStartsAt?: string | null;
+    promoEndsAt?: string | null;
+  }) => adminApi.post<Product[]>('/admin/products/promotions/apply', body).then((r) => r.data),
+  clearPromotions: (productIds: number[]) =>
+    adminApi.post<Product[]>('/admin/products/promotions/clear', { productIds }).then((r) => r.data),
   parseImport: (file: File) => {
     const form = new FormData();
     form.append('file', file);
@@ -97,6 +109,17 @@ export const adminProductsApi = {
       })
       .then((r) => r.data);
   },
+};
+
+export const adminPromotionsApi = {
+  list: () => adminApi.get<PromotionEvent[]>('/admin/promotions').then((r) => r.data),
+  create: (body: PromotionEventInput) =>
+    adminApi.post<PromotionEvent>('/admin/promotions', body).then((r) => r.data),
+  update: (id: number, body: PromotionEventInput) =>
+    adminApi.put<PromotionEvent>(`/admin/promotions/${id}`, body).then((r) => r.data),
+  setEnabled: (id: number, enabled: boolean) =>
+    adminApi.patch<PromotionEvent>(`/admin/promotions/${id}/enabled`, { enabled }).then((r) => r.data),
+  remove: (id: number) => adminApi.delete(`/admin/promotions/${id}`),
 };
 
 export const adminCatalogApi = {
