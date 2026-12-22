@@ -1,14 +1,8 @@
 'use client';
 
-import { Moul } from 'next/font/google';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { KHMER_NEW_YEAR_CONFIG } from './config';
-
-const khmerMoul = Moul({
-  subsets: ['khmer'],
-  weight: '400',
-});
 
 /** Delicate jasmine garland SVG draped along the left/right edges of the page. */
 function JasmineGarlandSvg({ flip }: { flip?: boolean }) {
@@ -180,8 +174,8 @@ export function KhmerBottomScene() {
         }}
       >
         <Typography
-          className={khmerMoul.className}
           sx={{
+            fontFamily: 'var(--font-moul), serif',
             fontSize: { xs: '20px', sm: '30px', md: '44px', lg: '52px' },
             lineHeight: 1.5,
             color: '#FFFFFF',
