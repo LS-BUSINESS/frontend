@@ -106,9 +106,33 @@ export default function PaymentQrCard({ data, onChange }: { data: MopSettingsRes
         {preview.loading ? (
           <Skeleton variant="rounded" height={PREVIEW_HEIGHT} sx={{ borderRadius: 3 }} />
         ) : preview.url ? (
-          <Box sx={{ height: PREVIEW_HEIGHT, display: 'grid', placeItems: 'center', p: 1.5, bgcolor: '#f7f7f9', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+          <Box sx={{
+            height: PREVIEW_HEIGHT,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            overflow: 'hidden',
+            p: 1.5,
+            bgcolor: '#f7f7f9',
+            borderRadius: 3,
+            border: '1px solid',
+            borderColor: 'divider',
+          }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={preview.url} alt="Bank QR code" style={{ maxWidth: '100%', maxHeight: '100%', borderRadius: 8, boxShadow: '0 4px 16px rgba(16,24,40,.12)' }} />
+            <img
+              src={preview.url}
+              alt="Bank QR code"
+              style={{
+                maxWidth: '100%',
+                maxHeight: '100%',
+                width: 'auto',
+                height: 'auto',
+                objectFit: 'contain',
+                display: 'block',
+                borderRadius: 8,
+                boxShadow: '0 4px 16px rgba(16,24,40,.12)',
+              }}
+            />
           </Box>
         ) : (
           <ButtonBase
