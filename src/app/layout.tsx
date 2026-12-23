@@ -6,7 +6,7 @@ import Providers from '@/components/providers/Providers';
 import { DEFAULT_SHOP_NAME, SITE_URL } from '@/lib/config';
 import './globals.css';
 
-const SITE_TITLE = `${DEFAULT_SHOP_NAME} / គ្រឿងសំអាង និងថែរក្សាស្បែកក្នុងស្រុកខ្មែរ | Khmer Skincare & Beauty`;
+const SITE_TITLE = `${DEFAULT_SHOP_NAME}​ | គ្រឿងសំអាង និងថែរក្សាស្បែកក្នុងស្រុកខ្មែរ | Khmer Skincare & Beauty`;
 const SITE_DESCRIPTION =
   'ទិញគ្រឿងសំអាង និងផលិតផលថែរក្សាស្បែកក្នុងស្រុកខ្មែរពិតប្រាកដ ១០០% នៅភ្នំពេញ។ លក់រាយ និងលក់ដុំតម្លៃពិសេស បង់ប្រាក់ងាយស្រួលតាម KHQR។ Shop 100% authentic Khmer local skincare & beauty in Phnom Penh — retail & wholesale with instant KHQR checkout.';
 
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
         url: '/api/shop/logo',
         width: 512,
         height: 512,
-        alt: `${DEFAULT_SHOP_NAME} / Authentic Khmer Skincare & Beauty in Phnom Penh`,
+        alt: `${DEFAULT_SHOP_NAME} | Authentic Khmer Skincare & Beauty in Phnom Penh`,
       },
     ],
   },
