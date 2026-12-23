@@ -1,20 +1,21 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { DEFAULT_SHOP_NAME, SITE_URL } from '@/lib/config';
-import { fetchSeoProduct } from '@/lib/seo';
+import { DEFAULT_SHOP_NAME } from '@/lib/config';
+import { fetchSeoProduct, getPublicSiteUrl } from '@/lib/seo';
 
 interface Props {
   params: { id: string };
   children: ReactNode;
 }
 
-function toAbsoluteUrl(src?: string | null): string {
-  if (!src) return `${SITE_URL}/api/shop/logo`;
+function toAbsoluteUrl(siteUrl: string, src?: string | null): string {
+  if (!src) return `${siteUrl}/api/shop/logo`;
   if (/^https?:\/\//i.test(src)) return src;
-  return `${SITE_URL}${src.startsWith('/') ? '' : '/'}${src}`;
+  return `${siteUrl}${src.startsWith('/') ? '' : '/'}${src}`;
 }
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+  const siteUrl = getPublicSiteUrl();
   const product = await fetchSeoProduct(params.id);
   if (!product) {
     return {
@@ -29,8 +30,8 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
     product.description?.trim() ||
     `ទិញ ${product.name} (${product.brand}) តម្លៃ $${price} នៅ ${DEFAULT_SHOP_NAME} ភ្នំពេញ។ លក់រាយ និងលក់ដុំ បង់ប្រាក់ងាយស្រួលតាម KHQR។`
   ).slice(0, 160);
-  const canonical = `${SITE_URL}/products/${product.id}`;
-  const imageUrl = toAbsoluteUrl(product.images?.[0]);
+  const canonical = `${siteUrl}/products/${product.id}`;
+  const imageUrl = toAbsoluteUrl(siteUrl, product.images?.[0]);
 
   return {
     title,
@@ -62,6 +63,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
 }
 
 export default async function ProductDetailLayout({ params, children }: Props) {
+  const siteUrl = getPublicSiteUrl();
   const product = await fetchSeoProduct(params.id);
 
   const productJsonLd = product
@@ -72,7 +74,7 @@ export default async function ProductDetailLayout({ params, children }: Props) {
         description:
           product.description?.trim() ||
           `${product.name} by ${product.brand} — available at ${DEFAULT_SHOP_NAME} in Phnom Penh.`,
-        image: product.images?.length ? product.images.map(toAbsoluteUrl) : [`${SITE_URL}/api/shop/logo`],
+        image: product.images?.length ? product.images.map((src) => toAbsoluteUrl(siteUrl, src)) : [`${siteUrl}/api/shop/logo`],
         sku: `LSB-${product.id}`,
         brand: {
           '@type': 'Brand',
@@ -81,7 +83,7 @@ export default async function ProductDetailLayout({ params, children }: Props) {
         category: product.categoryName || undefined,
         offers: {
           '@type': 'Offer',
-          url: `${SITE_URL}/products/${product.id}`,
+          url: `${siteUrl}/products/${product.id}`,
           priceCurrency: 'USD',
           price: Number(product.price ?? product.retailPrice).toFixed(2),
           availability: product.inStock

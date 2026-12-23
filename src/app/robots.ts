@@ -1,7 +1,10 @@
 import type { MetadataRoute } from 'next';
-import { SITE_URL } from '@/lib/config';
+import { getPublicSiteUrl } from '@/lib/seo';
+
+export const dynamic = 'force-dynamic';
 
 export default function robots(): MetadataRoute.Robots {
+  const siteUrl = getPublicSiteUrl();
   return {
     rules: [
       {
@@ -10,7 +13,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/admin', '/admin/', '/cart', '/checkout', '/pay/', '/order/', '/api/'],
       },
     ],
-    sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
+    sitemap: `${siteUrl}/sitemap.xml`,
+    host: siteUrl,
   };
 }
