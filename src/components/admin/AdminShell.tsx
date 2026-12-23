@@ -36,7 +36,7 @@ import StorefrontOutlined from '@mui/icons-material/StorefrontOutlined';
 import LogoMark from '@/components/shop/LogoMark';
 import { adminOrdersApi, authApi } from '@/lib/api/admin';
 import { forceLogout, refreshAccessToken } from '@/lib/api/client';
-import { jwtExpiry, readRefreshToken, useAdminAuth } from '@/lib/adminSession';
+import { jwtExpiry, useAdminAuth } from '@/lib/adminSession';
 import { useShopInfo } from '@/store/shop';
 
 const WIDTH = 248;
@@ -58,16 +58,16 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   const shop = useShopInfo();
   const admin = useAdminAuth((s) => s.admin);
   const accessToken = useAdminAuth((s) => s.accessToken);
+  const refreshExpiresAt = useAdminAuth((s) => s.refreshExpiresAt);
   const [ready, setReady] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menu, setMenu] = useState<HTMLElement | null>(null);
   const [awaiting, setAwaiting] = useState(0);
 
-  // make sure there is a usable access token before rendering the panel
+  // make sure there is a usable in-memory access token before rendering the panel
   useEffect(() => {
     let alive = true;
     (async () => {
-      await useAdminAuth.persist.rehydrate();
       const state = useAdminAuth.getState();
       const exp = jwtExpiry(state.accessToken);
       if (!state.accessToken || !exp || exp < Date.now() + 10_000) {
@@ -86,15 +86,12 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 
   // auto logout when the refresh token (7 days) expires
   useEffect(() => {
-    if (!ready) return;
-    const exp = jwtExpiry(readRefreshToken());
-    if (!exp) {
-      forceLogout('expired');
-      return;
-    }
+    if (!ready || !refreshExpiresAt) return;
+    const exp = new Date(refreshExpiresAt).getTime();
+    if (Number.isNaN(exp)) return;
     const id = setTimeout(() => forceLogout('expired'), Math.max(0, Math.min(exp - Date.now(), 2_147_000_000)));
     return () => clearTimeout(id);
-  }, [ready, accessToken]);
+  }, [ready, refreshExpiresAt, accessToken]);
 
   // badge: orders waiting for confirmation
   useEffect(() => {

@@ -1,7 +1,7 @@
 import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
 import { API_URL } from '../config';
 import type { ApiError, TokenPair } from './types';
-import { readRefreshToken, useAdminAuth } from '../adminSession';
+import { useAdminAuth } from '../adminSession';
 
 /** Public API (no auth). */
 export const publicApi: AxiosInstance = axios.create({
@@ -10,10 +10,11 @@ export const publicApi: AxiosInstance = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
-/** Admin API: Bearer access token + automatic refresh on 401. */
+/** Admin API: Bearer access token + automatic refresh via HttpOnly cookie on 401. */
 export const adminApi: AxiosInstance = axios.create({
   baseURL: API_URL,
   timeout: 30000,
+  withCredentials: true,
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -25,17 +26,20 @@ adminApi.interceptors.request.use((config) => {
 
 let refreshing: Promise<string | null> | null = null;
 
-/** Single-flight refresh: concurrent 401s wait for the same refresh call. */
+/** Single-flight refresh: concurrent 401s wait for the same HttpOnly cookie refresh call. */
 export function refreshAccessToken(): Promise<string | null> {
   if (refreshing) return refreshing;
   refreshing = (async () => {
-    const refreshToken = readRefreshToken();
-    if (!refreshToken) return null;
     try {
-      const { data } = await axios.post<TokenPair>(`${API_URL}/admin/auth/refresh`, { refreshToken }, {
-        headers: { 'Content-Type': 'application/json' },
-        timeout: 15000,
-      });
+      const { data } = await axios.post<TokenPair>(
+        `${API_URL}/admin/auth/refresh`,
+        {},
+        {
+          withCredentials: true,
+          headers: { 'Content-Type': 'application/json' },
+          timeout: 15000,
+        },
+      );
       useAdminAuth.getState().setTokens(data);
       return data.accessToken;
     } catch {

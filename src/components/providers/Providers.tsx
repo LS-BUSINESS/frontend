@@ -8,7 +8,6 @@ import { SnackbarProvider } from 'notistack';
 import theme from '@/theme/theme';
 import { useCart } from '@/store/cart';
 import { useShop } from '@/store/shop';
-import { useAdminAuth } from '@/lib/adminSession';
 
 function setDocumentFavicon(href: string) {
   document.querySelectorAll("link[rel*='icon']").forEach((el) => el.remove());
@@ -28,7 +27,6 @@ export default function Providers({ children }: { children: ReactNode }) {
   useEffect(() => {
     // persisted stores are rehydrated after mount to avoid SSR hydration mismatches
     useCart.persist.rehydrate();
-    useAdminAuth.persist.rehydrate();
     void loadShop();
   }, [loadShop]);
 

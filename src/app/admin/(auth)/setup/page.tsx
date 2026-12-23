@@ -13,7 +13,7 @@ import Typography from '@mui/material/Typography';
 import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlined from '@mui/icons-material/VisibilityOffOutlined';
 import { authApi } from '@/lib/api/admin';
-import { toApiError } from '@/lib/api/client';
+import { refreshAccessToken, toApiError } from '@/lib/api/client';
 import { safeNext, useAdminAuth } from '@/lib/adminSession';
 
 function SetupForm() {
@@ -30,13 +30,14 @@ function SetupForm() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    useAdminAuth.persist.rehydrate();
-  }, []);
-
-  useEffect(() => {
-    if (accessToken === null && useAdminAuth.persist.hasHydrated()) {
-      router.replace('/admin/login');
-    }
+    if (accessToken) return;
+    let alive = true;
+    void refreshAccessToken().then((token) => {
+      if (alive && !token) router.replace('/admin/login');
+    });
+    return () => {
+      alive = false;
+    };
   }, [accessToken, router]);
 
   const submit = async (e: React.FormEvent) => {

@@ -23,8 +23,13 @@ import type {
   Uploaded,
 } from './types';
 
-/** Login steps use plain axios: no Bearer token, no refresh interceptor. */
-const authClient = axios.create({ baseURL: API_URL, timeout: 20000, headers: { 'Content-Type': 'application/json' } });
+/** Login steps use plain axios with credentials so the backend can set the HttpOnly refresh cookie. */
+const authClient = axios.create({
+  baseURL: API_URL,
+  timeout: 20000,
+  withCredentials: true,
+  headers: { 'Content-Type': 'application/json' },
+});
 
 export interface OrderQuery {
   status?: OrderStatus[];
@@ -52,9 +57,11 @@ export const authApi = {
   login: (email: string, password: string) =>
     authClient.post<PinChallenge>('/admin/auth/login', { email, password }).then((r) => r.data),
   verifyPin: (pinToken: string, pin: string) =>
-    authClient.post<TokenPair>('/admin/auth/verify-pin', { pinToken, pin }).then((r) => r.data),
+    authClient.post<PinChallenge>('/admin/auth/verify-pin', { pinToken, pin }).then((r) => r.data),
   verifyOtp: (pinToken: string, otp: string) =>
     authClient.post<TokenPair>('/admin/auth/verify-otp', { pinToken, otp }).then((r) => r.data),
+  resendOtp: (pinToken: string) =>
+    authClient.post<PinChallenge>('/admin/auth/resend-otp', { pinToken }).then((r) => r.data),
   completeSetup: (newPassword: string, newPin: string) =>
     adminApi.post<AdminInfo>('/admin/auth/complete-setup', { newPassword, newPin }).then((r) => r.data),
   logout: () => adminApi.post('/admin/auth/logout'),
