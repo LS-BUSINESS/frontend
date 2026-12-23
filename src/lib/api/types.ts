@@ -24,6 +24,11 @@ export interface Page<T> {
   totalPages: number;
 }
 
+export interface SideBannerItem {
+  imageUrl: string;
+  link?: string;
+}
+
 export interface ShopInfo {
   shopName: string;
   siteUrl: string;
@@ -45,6 +50,8 @@ export interface ShopInfo {
   sideBannerLeftLink?: string | null;
   sideBannerRightLink?: string | null;
   sideBannerRight2Link?: string | null;
+  sideBannerLeftItems?: SideBannerItem[];
+  sideBannerRightItems?: SideBannerItem[];
   wholesaleMinOrder: number;
   orderTtlMinutes: number;
 }

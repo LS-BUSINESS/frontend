@@ -5,6 +5,8 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
+import { assetUrl } from '@/lib/config';
+import type { SideBannerItem } from '@/lib/api/types';
 import { useShopInfo } from '@/store/shop';
 
 export type SidePosterSlot = 'left' | 'right' | 'right2';
@@ -318,11 +320,37 @@ function RightCardItem({
   );
 }
 
+function DynamicCard({
+  item,
+  height,
+  shopName,
+  label,
+}: {
+  item: SideBannerItem;
+  height: string;
+  shopName: string;
+  label: string;
+}) {
+  const href = item.link?.trim() || '/products';
+  return (
+    <Box sx={{ height, minHeight: 220, flexShrink: 0 }}>
+      <PosterWrapper href={href} label={label}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={assetUrl(item.imageUrl)}
+          alt={`${shopName} promotional poster`}
+          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+        />
+      </PosterWrapper>
+    </Box>
+  );
+}
+
 /**
  * Responsive 3-column storefront wrapper with sticky full-height side poster rails on wide desktops (>= 1520px).
  * - Uses sticky flow layout (never overlaps the footer or center content on any screen size).
- * - Left side: 1 full-height vertical poster.
- * - Right side: 2 stacked vertical cards with smooth continuous auto-scroll (pauses on hover).
+ * - Left side: 1 full-height vertical poster (or full-height auto-scroll if 2+ left posters are uploaded).
+ * - Right side: 2 visible stacked cards that dynamically auto-scroll through ALL uploaded right posters (pauses on hover).
  * - On viewports < 1520px or when disabled in Admin → Settings, renders children untouched.
  */
 export default function SidePosterBanners({ children }: { children: React.ReactNode }) {
@@ -331,9 +359,28 @@ export default function SidePosterBanners({ children }: { children: React.ReactN
   if (shop.sideBannersEnabled === false) return <>{children}</>;
 
   const shopName = shop.shopName || 'LS Beauty';
+
+  const leftItems: SideBannerItem[] =
+    shop.sideBannerLeftItems && shop.sideBannerLeftItems.length > 0
+      ? shop.sideBannerLeftItems
+      : shop.sideBannerLeftUrl
+        ? [{ imageUrl: shop.sideBannerLeftUrl, link: shop.sideBannerLeftLink ?? '' }]
+        : [];
+
+  const rightItems: SideBannerItem[] =
+    shop.sideBannerRightItems && shop.sideBannerRightItems.length > 0
+      ? shop.sideBannerRightItems
+      : [
+          ...(shop.sideBannerRightUrl ? [{ imageUrl: shop.sideBannerRightUrl, link: shop.sideBannerRightLink ?? '' }] : []),
+          ...(shop.sideBannerRight2Url ? [{ imageUrl: shop.sideBannerRight2Url, link: shop.sideBannerRight2Link ?? '' }] : []),
+        ];
+
   const leftHref = shop.sideBannerLeftLink?.trim() || '/products';
   const rightHref = shop.sideBannerRightLink?.trim() || '/products';
   const right2Href = shop.sideBannerRight2Link?.trim() || '/products';
+
+  const leftDurationSec = Math.max(16, leftItems.length * 9);
+  const rightDurationSec = Math.max(16, Math.max(2, rightItems.length) * 8);
 
   const railSx = {
     display: 'none',
@@ -352,6 +399,24 @@ export default function SidePosterBanners({ children }: { children: React.ReactN
     flexShrink: 0,
   } as const;
 
+  const renderRightBatch = (prefix: string) =>
+    rightItems.length > 0 ? (
+      rightItems.map((item, idx) => (
+        <DynamicCard
+          key={`${prefix}-${idx}`}
+          item={item}
+          height="calc((100vh - 194px) / 2)"
+          shopName={shopName}
+          label={`${shopName} right poster ${idx + 1}`}
+        />
+      ))
+    ) : (
+      <>
+        <RightCardItem side="right" url={null} href={rightHref} shopName={shopName} />
+        <RightCardItem side="right2" url={null} href={right2Href} shopName={shopName} />
+      </>
+    );
+
   return (
     <Box
       sx={{
@@ -362,20 +427,76 @@ export default function SidePosterBanners({ children }: { children: React.ReactN
         position: 'relative',
       }}
     >
-      {/* Left rail: single full-height sticky poster */}
+      {/* Left rail: full-height poster (auto-scrolls smoothly if 2+ left posters are uploaded) */}
       <Box component="aside" aria-label="Left promotional poster" sx={railSx}>
-        <PosterWrapper href={leftHref} label={`${shopName} left poster`}>
-          {shop.sideBannerLeftUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={shop.sideBannerLeftUrl}
-              alt={`${shopName} left promotional poster`}
-              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-            />
-          ) : (
-            <DefaultSidePoster side="left" shopName={shopName} />
-          )}
-        </PosterWrapper>
+        {leftItems.length <= 1 ? (
+          <PosterWrapper
+            href={leftItems[0]?.link?.trim() || leftHref}
+            label={`${shopName} left poster`}
+          >
+            {leftItems[0] ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={assetUrl(leftItems[0].imageUrl)}
+                alt={`${shopName} left promotional poster`}
+                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+              />
+            ) : (
+              <DefaultSidePoster side="left" shopName={shopName} />
+            )}
+          </PosterWrapper>
+        ) : (
+          <Box
+            sx={{
+              width: '100%',
+              height: '100%',
+              overflow: 'hidden',
+              borderRadius: '18px',
+              '@keyframes leftRailAutoScroll': {
+                '0%': { transform: 'translateY(0)' },
+                '100%': { transform: 'translateY(-50%)' },
+              },
+              '&:hover .left-rail-track': {
+                animationPlayState: 'paused',
+              },
+            }}
+          >
+            <Box
+              className="left-rail-track"
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '12px',
+                animation: `leftRailAutoScroll ${leftDurationSec}s linear infinite`,
+                willChange: 'transform',
+                '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+              }}
+            >
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {leftItems.map((item, idx) => (
+                  <DynamicCard
+                    key={`l1-${idx}`}
+                    item={item}
+                    height="calc(100vh - 182px)"
+                    shopName={shopName}
+                    label={`${shopName} left poster ${idx + 1}`}
+                  />
+                ))}
+              </Box>
+              <Box aria-hidden sx={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {leftItems.map((item, idx) => (
+                  <DynamicCard
+                    key={`l2-${idx}`}
+                    item={item}
+                    height="calc(100vh - 182px)"
+                    shopName={shopName}
+                    label={`${shopName} left poster ${idx + 1}`}
+                  />
+                ))}
+              </Box>
+            </Box>
+          </Box>
+        )}
       </Box>
 
       {/* Main storefront content */}
@@ -393,7 +514,7 @@ export default function SidePosterBanners({ children }: { children: React.ReactN
         {children}
       </Box>
 
-      {/* Right rail: 2 stacked cards with seamless vertical auto-scroll */}
+      {/* Right rail: 2 visible cards auto-scrolling dynamically through ALL uploaded right posters */}
       <Box component="aside" aria-label="Right promotional posters" sx={railSx}>
         <Box
           sx={{
@@ -416,7 +537,7 @@ export default function SidePosterBanners({ children }: { children: React.ReactN
               display: 'flex',
               flexDirection: 'column',
               gap: '12px',
-              animation: 'sideRailAutoScroll 20s linear infinite',
+              animation: `sideRailAutoScroll ${rightDurationSec}s linear infinite`,
               willChange: 'transform',
               '@media (prefers-reduced-motion: reduce)': {
                 animation: 'none',
@@ -424,12 +545,10 @@ export default function SidePosterBanners({ children }: { children: React.ReactN
             }}
           >
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <RightCardItem side="right" url={shop.sideBannerRightUrl} href={rightHref} shopName={shopName} />
-              <RightCardItem side="right2" url={shop.sideBannerRight2Url} href={right2Href} shopName={shopName} />
+              {renderRightBatch('r1')}
             </Box>
             <Box aria-hidden sx={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <RightCardItem side="right" url={shop.sideBannerRightUrl} href={rightHref} shopName={shopName} />
-              <RightCardItem side="right2" url={shop.sideBannerRight2Url} href={right2Href} shopName={shopName} />
+              {renderRightBatch('r2')}
             </Box>
           </Box>
         </Box>
