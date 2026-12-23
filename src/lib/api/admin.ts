@@ -165,6 +165,9 @@ export interface MopSettingsResponse {
   fields: MopField[];
   hasStaticKhqrImage: boolean;
   hasShopLogo: boolean;
+  hasLeftSideBanner: boolean;
+  hasRightSideBanner: boolean;
+  hasRight2SideBanner: boolean;
   hasSeedData: boolean;
 }
 
@@ -189,8 +192,18 @@ export const adminSettingsApi = {
     }).then((r) => r.data);
   },
   deleteShopLogo: () => adminApi.delete<MopSettingsResponse>('/admin/settings/shop-logo').then((r) => r.data),
+  uploadSideBanner: (side: 'left' | 'right' | 'right2', file: File) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return adminApi.post<MopSettingsResponse>(`/admin/settings/side-banner/${side}`, fd, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }).then((r) => r.data);
+  },
+  deleteSideBanner: (side: 'left' | 'right' | 'right2') =>
+    adminApi.delete<MopSettingsResponse>(`/admin/settings/side-banner/${side}`).then((r) => r.data),
   testTelegram: () => adminApi.post<{ sentCount: number; targetCount: number }>('/admin/settings/telegram/test').then((r) => r.data),
   removeSeedData: () => adminApi.post<{ bannersDeleted: number; productsDeleted: number; categoriesDeleted: number }>('/admin/settings/seed-data/remove').then((r) => r.data),
+  restoreSeedData: () => adminApi.post<{ bannersRestored: number; productsRestored: number; categoriesRestored: number }>('/admin/settings/seed-data/restore').then((r) => r.data),
 };
 
 export const adminStatsApi = {

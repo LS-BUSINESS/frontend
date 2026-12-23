@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import Box from '@mui/material/Box';
 import Header from '@/components/shop/Header';
 import Footer from '@/components/shop/Footer';
+import SidePosterBanners from '@/components/shop/SidePosterBanners';
 import { TemplateBackdrop, TemplateBottomScene } from '@/components/templates/TemplateSlots';
 import { SHOP } from '@/theme/shop';
 
@@ -13,7 +14,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
         <Header />
       </Suspense>
       <Box component="main" sx={{ flex: 1, position: 'relative', zIndex: 1 }}>
-        {children}
+        <SidePosterBanners>{children}</SidePosterBanners>
       </Box>
       <TemplateBottomScene />
       <Footer />

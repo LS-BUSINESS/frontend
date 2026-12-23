@@ -11,6 +11,7 @@ import PaymentQrCard from '@/components/admin/settings/PaymentQrCard';
 import SampleDataCard from '@/components/admin/settings/SampleDataCard';
 import { PasswordCard, PinCard } from '@/components/admin/settings/SecurityCards';
 import ShopProfileCard from '@/components/admin/settings/ShopProfileCard';
+import SideBannersCard from '@/components/admin/settings/SideBannersCard';
 import TelegramCard from '@/components/admin/settings/TelegramCard';
 import UiTemplateCard from '@/components/admin/settings/UiTemplateCard';
 import { useSettings } from '@/components/admin/settings/useSettings';
@@ -46,6 +47,10 @@ export default function SettingsPage() {
         </Grid>
 
         <Grid size={12}>
+          {data ? <SideBannersCard data={data} onChange={setData} /> : <CardSkeleton height={260} />}
+        </Grid>
+
+        <Grid size={12}>
           {data ? <TelegramCard data={data} onChange={setData} /> : <CardSkeleton height={380} />}
         </Grid>
 
@@ -54,8 +59,8 @@ export default function SettingsPage() {
 
         <Grid size={12}><LoginHistoryCard /></Grid>
 
-        {data?.hasSeedData && (
-          <Grid size={12}><SampleDataCard onRemoved={() => void reload()} /></Grid>
+        {data && (
+          <Grid size={12}><SampleDataCard hasSeedData={data.hasSeedData} onChanged={() => void reload()} /></Grid>
         )}
       </Grid>
     </Stack>

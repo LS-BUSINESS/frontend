@@ -87,7 +87,7 @@ export default function Footer() {
             </Stack>
           </Grid>
 
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             {heading(t('contact'))}
             <Stack spacing={1.25} fontSize={14}>
               {shop.phone && (
@@ -109,12 +109,7 @@ export default function Footer() {
             </Stack>
           </Grid>
 
-          <Grid size={{ xs: 12, sm: 6, md: 2.5 }}>
-            {heading(t('policyTitle'))}
-            <Typography fontSize={14}>{t('policyText')}</Typography>
-          </Grid>
-
-          <Grid size={{ xs: 12, sm: 6, md: 2.5 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             {heading(t('wholesaleTitle'))}
             <Typography fontSize={14}>{t('wholesaleText', { min: money(shop.wholesaleMinOrder) })}</Typography>
           </Grid>

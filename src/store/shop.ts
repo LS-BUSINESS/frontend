@@ -10,6 +10,13 @@ const fallback: ShopInfo = {
   siteUrl: SITE_URL,
   currency: 'USD',
   uiTemplate: 'none',
+  sideBannersEnabled: true,
+  sideBannerLeftUrl: null,
+  sideBannerRightUrl: null,
+  sideBannerRight2Url: null,
+  sideBannerLeftLink: null,
+  sideBannerRightLink: null,
+  sideBannerRight2Link: null,
   wholesaleMinOrder: 300,
   orderTtlMinutes: 30,
 };

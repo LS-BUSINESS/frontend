@@ -38,6 +38,13 @@ export interface ShopInfo {
   paymentLink?: string;
   logoUrl?: string;
   uiTemplate?: string;
+  sideBannersEnabled?: boolean;
+  sideBannerLeftUrl?: string | null;
+  sideBannerRightUrl?: string | null;
+  sideBannerRight2Url?: string | null;
+  sideBannerLeftLink?: string | null;
+  sideBannerRightLink?: string | null;
+  sideBannerRight2Link?: string | null;
   wholesaleMinOrder: number;
   orderTtlMinutes: number;
 }
