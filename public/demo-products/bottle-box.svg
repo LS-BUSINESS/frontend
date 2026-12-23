@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" fill="none">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="800" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1B1C22"/>
+      <stop offset="100%" stop-color="#352017"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg4)"/>
+  <rect x="44" y="44" width="186" height="38" rx="19" fill="#FF6D33"/>
+  <text x="137" y="68" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700" font-family="Inter, sans-serif">WHOLESALE BOX</text>
+  <!-- Box illustration -->
+  <rect x="190" y="250" width="420" height="310" rx="28" fill="#E8C29B"/>
+  <rect x="368" y="250" width="64" height="310" fill="#FF6D33"/>
+  <rect x="190" y="250" width="420" height="58" rx="16" fill="#D5A87A"/>
+  <rect x="368" y="250" width="64" height="58" fill="#E65820"/>
+  <text x="400" y="638" text-anchor="middle" fill="#FFFFFF" font-size="32" font-weight="800" font-family="Inter, sans-serif">Factory Sealed Wholesale Box</text>
+  <text x="400" y="680" text-anchor="middle" fill="#FFB08E" font-size="20" font-weight="600" font-family="Inter, sans-serif">Tier discounts for 1–4, 5–9 &amp; 10+ boxes</text>
+</svg>

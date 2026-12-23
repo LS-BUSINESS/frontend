@@ -50,52 +50,59 @@ export default function ImageUploader({ value, onChange, max = 10, size = 84, co
   };
 
   return (
-    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap
-      onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-      onDragLeave={() => setDragOver(false)}
-      onDrop={(e) => { e.preventDefault(); setDragOver(false); void upload(e.dataTransfer.files); }}
-      sx={{ outline: dragOver ? '2px dashed #ff6d33' : 'none', borderRadius: 2, outlineOffset: 4 }}
-    >
-      {value.map((url, i) => (
-        <Box key={`${url}-${i}`} sx={{ position: 'relative', width: size, height: size, borderRadius: 2, overflow: 'hidden', border: i === 0 ? '2px solid #ff6d33' : '1px solid #e5e7eb', bgcolor: '#f4f4f6' }}>
-          <Tooltip title={i === 0 ? 'Main image' : 'Make main image'}>
-            <Box
-              component="img"
-              src={assetUrl(url)}
-              alt=""
-              onClick={() => i > 0 && onChange([url, ...value.filter((_, j) => j !== i)])}
-              sx={{ width: '100%', height: '100%', objectFit: 'cover', cursor: i ? 'pointer' : 'default', display: 'block' }}
-            />
-          </Tooltip>
-          {i === 0 && !compact && (
-            <StarOutlined sx={{ position: 'absolute', left: 4, bottom: 4, fontSize: 16, color: '#ff6d33', bgcolor: '#fff', borderRadius: '50%', p: '1px' }} />
-          )}
-          <IconButton size="small" aria-label="Remove image" onClick={() => onChange(value.filter((_, j) => j !== i))}
-            sx={{ position: 'absolute', top: 2, right: 2, width: 22, height: 22, bgcolor: 'rgba(0,0,0,.55)', color: '#fff', '&:hover': { bgcolor: 'rgba(0,0,0,.75)' } }}>
-            <CloseOutlined sx={{ fontSize: 14 }} />
-          </IconButton>
-        </Box>
-      ))}
-      {value.length < max && (
-        <Box
-          component="button"
-          type="button"
-          onClick={() => input.current?.click()}
-          disabled={busy}
-          sx={{
-            width: size, height: size, borderRadius: 2, border: '1.5px dashed #d1d5db', bgcolor: '#fafafa', cursor: 'pointer',
-            display: 'grid', placeItems: 'center', color: 'text.secondary', '&:hover': { borderColor: 'primary.main', color: 'primary.main' },
-          }}
-        >
-          {busy ? <CircularProgress size={22} /> : (
-            <Stack alignItems="center" spacing={0.25}>
-              <AddPhotoAlternateOutlined />
-              {!compact && <Typography fontSize={11}>Upload</Typography>}
-            </Stack>
-          )}
-        </Box>
+    <Box>
+      <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap
+        onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={(e) => { e.preventDefault(); setDragOver(false); void upload(e.dataTransfer.files); }}
+        sx={{ outline: dragOver ? '2px dashed #ff6d33' : 'none', borderRadius: 2, outlineOffset: 4 }}
+      >
+        {value.map((url, i) => (
+          <Box key={`${url}-${i}`} sx={{ position: 'relative', width: size, height: size, borderRadius: 2, overflow: 'hidden', border: i === 0 ? '2px solid #ff6d33' : '1px solid #e5e7eb', bgcolor: '#f4f4f6' }}>
+            <Tooltip title={i === 0 ? 'Main cover image' : 'Click to set as main cover'}>
+              <Box
+                component="img"
+                src={assetUrl(url)}
+                alt=""
+                onClick={() => i > 0 && onChange([url, ...value.filter((_, j) => j !== i)])}
+                sx={{ width: '100%', height: '100%', objectFit: 'cover', cursor: i ? 'pointer' : 'default', display: 'block' }}
+              />
+            </Tooltip>
+            {i === 0 && !compact && (
+              <StarOutlined sx={{ position: 'absolute', left: 4, bottom: 4, fontSize: 16, color: '#ff6d33', bgcolor: '#fff', borderRadius: '50%', p: '1px' }} />
+            )}
+            <IconButton size="small" aria-label="Remove image" onClick={() => onChange(value.filter((_, j) => j !== i))}
+              sx={{ position: 'absolute', top: 2, right: 2, width: 22, height: 22, bgcolor: 'rgba(0,0,0,.55)', color: '#fff', '&:hover': { bgcolor: 'rgba(0,0,0,.75)' } }}>
+              <CloseOutlined sx={{ fontSize: 14 }} />
+            </IconButton>
+          </Box>
+        ))}
+        {value.length < max && (
+          <Box
+            component="button"
+            type="button"
+            onClick={() => input.current?.click()}
+            disabled={busy}
+            sx={{
+              width: size, height: size, borderRadius: 2, border: '1.5px dashed #d1d5db', bgcolor: '#fafafa', cursor: 'pointer',
+              display: 'grid', placeItems: 'center', color: 'text.secondary', '&:hover': { borderColor: 'primary.main', color: 'primary.main' },
+            }}
+          >
+            {busy ? <CircularProgress size={22} /> : (
+              <Stack alignItems="center" spacing={0.25}>
+                <AddPhotoAlternateOutlined />
+                {!compact && <Typography fontSize={11}>Add photos</Typography>}
+              </Stack>
+            )}
+          </Box>
+        )}
+        <input ref={input} type="file" accept={TYPES.join(',')} multiple hidden onChange={(e) => e.target.files && void upload(e.target.files)} />
+      </Stack>
+      {!compact && (
+        <Typography fontSize={12} color="text.secondary" sx={{ mt: 0.75 }}>
+          {value.length} / {max} images · Select or drag &amp; drop multiple photos at once. Click any photo to set it as the main cover.
+        </Typography>
       )}
-      <input ref={input} type="file" accept={TYPES.join(',')} multiple hidden onChange={(e) => e.target.files && void upload(e.target.files)} />
-    </Stack>
+    </Box>
   );
 }

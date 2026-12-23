@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" fill="none">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="800" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBF2"/>
+      <stop offset="100%" stop-color="#FDEFD6"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg3)"/>
+  <rect x="44" y="44" width="160" height="38" rx="19" fill="#8C1C13"/>
+  <text x="124" y="68" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700" font-family="Inter, sans-serif">DAILY ROUTINE</text>
+  <text x="400" y="185" text-anchor="middle" fill="#191A1F" font-size="40" font-weight="800" font-family="Inter, sans-serif">3 Simple Steps</text>
+  <rect x="96" y="250" width="608" height="120" rx="24" fill="#FFFFFF" stroke="#F0DFC4" stroke-width="2"/>
+  <circle cx="164" cy="310" r="28" fill="#FF6D33"/>
+  <text x="164" y="319" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="800" font-family="Inter, sans-serif">1</text>
+  <text x="218" y="302" fill="#191A1F" font-size="24" font-weight="700" font-family="Inter, sans-serif">Cleanse Gently</text>
+  <text x="218" y="334" fill="#6F6761" font-size="18" font-family="Inter, sans-serif">Wash with lukewarm water morning &amp; night</text>
+  <rect x="96" y="400" width="608" height="120" rx="24" fill="#FFFFFF" stroke="#F0DFC4" stroke-width="2"/>
+  <circle cx="164" cy="460" r="28" fill="#FF6D33"/>
+  <text x="164" y="469" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="800" font-family="Inter, sans-serif">2</text>
+  <text x="218" y="452" fill="#191A1F" font-size="24" font-weight="700" font-family="Inter, sans-serif">Apply Evenly</text>
+  <text x="218" y="484" fill="#6F6761" font-size="18" font-family="Inter, sans-serif">Pat softly into skin until fully absorbed</text>
+  <rect x="96" y="550" width="608" height="120" rx="24" fill="#FFFFFF" stroke="#F0DFC4" stroke-width="2"/>
+  <circle cx="164" cy="610" r="28" fill="#FF6D33"/>
+  <text x="164" y="619" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="800" font-family="Inter, sans-serif">3</text>
+  <text x="218" y="602" fill="#191A1F" font-size="24" font-weight="700" font-family="Inter, sans-serif">Lock In Glow</text>
+  <text x="218" y="634" fill="#6F6761" font-size="18" font-family="Inter, sans-serif">Follow with moisturizer &amp; SPF50+ daytime</text>
+</svg>
