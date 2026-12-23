@@ -4,7 +4,7 @@ import { DEFAULT_SHOP_NAME, SITE_URL } from '@/lib/config';
 
 export const metadata: Metadata = {
   title: 'ផលិតផលទាំងអស់ · All Skincare & Beauty Products',
-  description: `រុករកគ្រឿងសំអាង និងផលិតផលថែរក្សាស្បែកក្នុងស្រុកខ្មែរពិតប្រាកដ ១០០% នៅ ${DEFAULT_SHOP_NAME} — លក់រាយ និងលក់ដុំតម្លៃពិសេស បង់ប្រាក់តាម KHQR។ Browse authentic Khmer local skincare and beauty products in Phnom Penh.`,
+  description: `រុករកគ្រឿងសំអាង និងផលិតផលថែរក្សាស្បែកក្នុងស្រុកខ្មែរពិតប្រាកដ ១០០% នៅ ${DEFAULT_SHOP_NAME} / លក់រាយ និងលក់ដុំតម្លៃពិសេស បង់ប្រាក់តាម KHQR។ Browse authentic Khmer local skincare and beauty products in Phnom Penh.`,
   alternates: {
     canonical: `${SITE_URL}/products`,
   },
