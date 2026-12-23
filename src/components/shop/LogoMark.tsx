@@ -26,7 +26,7 @@ export default function LogoMark({ size = 36, metallic = false }: { size?: numbe
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={shop.logoUrl || '/shop-profile.jpg'}
+        src={shop.logoUrl || '/ls.png'}
         alt={shop.shopName || 'LS Beauty'}
         style={{
           width: '100%',
