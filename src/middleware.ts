@@ -130,7 +130,9 @@ export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   const isHttps =
     req.nextUrl.protocol === 'https:' ||
-    req.headers.get('x-forwarded-proto')?.split(',')[0].trim().toLowerCase() === 'https';
+    req.headers.get('x-forwarded-proto')?.split(',')[0].trim().toLowerCase() === 'https' ||
+    process.env.SITE_URL?.trim().toLowerCase().startsWith('https://') === true ||
+    process.env.NODE_ENV === 'production';
 
   const nonce = generateNonce();
   const csp = buildCsp(nonce, isHttps);
