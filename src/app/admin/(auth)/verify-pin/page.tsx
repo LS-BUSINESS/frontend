@@ -77,7 +77,7 @@ function VerifyPin() {
       <div>
         <Typography variant="h5" fontWeight={800}>Enter your PIN</Typography>
         <Typography color="text.secondary" fontSize={14}>
-          Step 2 of 3 — signed in as <b>{challenge.email}</b>
+          Signed in as <b>{challenge.email}</b>
         </Typography>
       </div>
 

@@ -47,6 +47,7 @@ function VerifyOtpForm() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [remainingSec, setRemainingSec] = useState(0);
+  const [forceExpired, setForceExpired] = useState(false);
 
   const finishLogin = useCallback((tokens: TokenPair) => {
     setTokens(tokens);
@@ -91,10 +92,10 @@ function VerifyOtpForm() {
         } else if (res.status === 'DENIED') {
           setApproval(null);
           clearPinChallenge();
-          setError('Login was denied by the administrator on Telegram.');
+          setError('Sign-in request was rejected.');
         } else if (res.status === 'EXPIRED') {
           setApproval(null);
-          setError('Approval request expired. Please sign in again.');
+          setError('Verification expired. Please sign in again.');
         }
       } catch (err) {
         if (!alive) return;
@@ -110,7 +111,7 @@ function VerifyOtpForm() {
     };
   }, [approval, finishLogin]);
 
-  const expired = remainingSec <= 0;
+  const expired = forceExpired || remainingSec <= 0;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -127,9 +128,12 @@ function VerifyOtpForm() {
           requestId: result.requestId,
           expiresAt: result.expiresAt,
         });
+        setForceExpired(false);
         setRemainingSec(secondsUntil(result.expiresAt));
       } else if (result.tokens) {
         finishLogin(result.tokens);
+      } else if ('accessToken' in result && (result as unknown as TokenPair).accessToken) {
+        finishLogin(result as unknown as TokenPair);
       }
     } catch (err) {
       const apiErr = toApiError(err);
@@ -139,6 +143,7 @@ function VerifyOtpForm() {
         return;
       }
       if (apiErr.code === 'OTP_EXPIRED') {
+        setForceExpired(true);
         setRemainingSec(0);
         setError('OTP expired. Tap "Resend OTP" below to get a fresh code.');
         return;
@@ -158,9 +163,10 @@ function VerifyOtpForm() {
       const nextChallenge = await authApi.resendOtp(challenge.pinToken);
       savePinChallenge(nextChallenge, challenge.email);
       setChallenge({ ...nextChallenge, email: challenge.email });
+      setForceExpired(false);
       setRemainingSec(secondsUntil(nextChallenge.expiresAt));
       setOtp('');
-      setNotice('A fresh 6-digit OTP has been sent to your Telegram.');
+      setNotice('A new 6-digit verification code has been sent.');
     } catch (err) {
       const apiErr = toApiError(err);
       if (apiErr.code === 'OTP_SESSION_EXPIRED') {
@@ -199,9 +205,9 @@ function VerifyOtpForm() {
           <VerifiedUserOutlined fontSize="large" />
         </Box>
         <Box>
-          <Typography variant="h5" fontWeight={800}>Waiting for Admin Approval</Typography>
+          <Typography variant="h5" fontWeight={800}>Verification Pending</Typography>
           <Typography color="text.secondary" fontSize={14} sx={{ mt: 0.75 }}>
-            Step 4 of 4 — open Telegram and tap <b>✅ Approve Login</b> for <b>{challenge.email}</b>.
+            Please wait while your sign-in is being verified.
           </Typography>
         </Box>
         <Stack direction="row" spacing={1.25} alignItems="center">
@@ -228,9 +234,9 @@ function VerifyOtpForm() {
 
   return (
     <form onSubmit={submit} noValidate>
-      <Typography variant="h5" fontWeight={800}>Verify Telegram OTP</Typography>
+      <Typography variant="h5" fontWeight={800}>Verify Code</Typography>
       <Typography color="text.secondary" fontSize={14} sx={{ mb: 3 }}>
-        Step 3 of 4 — enter the 6-digit code sent to Telegram for <b>{challenge.email}</b>
+        Enter your 6-digit verification code.
       </Typography>
       <Stack spacing={2}>
         {notice && <Alert severity="success">{notice}</Alert>}
