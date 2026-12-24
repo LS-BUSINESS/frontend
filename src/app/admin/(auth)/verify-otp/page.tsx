@@ -1,18 +1,21 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import RefreshRounded from '@mui/icons-material/RefreshRounded';
+import VerifiedUserOutlined from '@mui/icons-material/VerifiedUserOutlined';
 import BackArrow from '@/components/common/BackArrow';
 import { authApi } from '@/lib/api/admin';
 import { toApiError } from '@/lib/api/client';
+import type { TokenPair } from '@/lib/api/types';
 import { clearPinChallenge, readPinChallenge, safeNext, savePinChallenge, useAdminAuth } from '@/lib/adminSession';
 
 function formatCountdown(sec: number): string {
@@ -26,17 +29,34 @@ function secondsUntil(iso?: string | null): number {
   return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 1000));
 }
 
+interface PendingApproval {
+  approvalToken: string;
+  requestId: string;
+  expiresAt: string;
+}
+
 function VerifyOtpForm() {
   const router = useRouter();
   const params = useSearchParams();
   const setTokens = useAdminAuth((s) => s.setTokens);
   const [challenge, setChallenge] = useState<ReturnType<typeof readPinChallenge>>(null);
+  const [approval, setApproval] = useState<PendingApproval | null>(null);
   const [otp, setOtp] = useState('');
   const [busy, setBusy] = useState(false);
   const [resending, setResending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [remainingSec, setRemainingSec] = useState(0);
+
+  const finishLogin = useCallback((tokens: TokenPair) => {
+    setTokens(tokens);
+    clearPinChallenge();
+    if (tokens.admin.mustChangePassword || !tokens.admin.hasPin) {
+      router.replace(`/admin/setup?next=${encodeURIComponent(safeNext(params.get('next')))}`);
+    } else {
+      router.replace(safeNext(params.get('next')));
+    }
+  }, [params, router, setTokens]);
 
   useEffect(() => {
     const c = readPinChallenge();
@@ -48,13 +68,47 @@ function VerifyOtpForm() {
     setRemainingSec(secondsUntil(c.expiresAt));
   }, [router]);
 
+  const activeExpiry = approval?.expiresAt ?? challenge?.expiresAt;
+
   useEffect(() => {
-    if (!challenge?.expiresAt) return;
-    const tick = () => setRemainingSec(secondsUntil(challenge.expiresAt));
+    if (!activeExpiry) return;
+    const tick = () => setRemainingSec(secondsUntil(activeExpiry));
     tick();
     const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
-  }, [challenge?.expiresAt]);
+  }, [activeExpiry]);
+
+  // Step 4 polling: check Telegram owner approval every 2 seconds
+  useEffect(() => {
+    if (!approval) return;
+    let alive = true;
+    const poll = async () => {
+      try {
+        const res = await authApi.approvalStatus(approval.approvalToken, approval.requestId);
+        if (!alive) return;
+        if (res.status === 'APPROVED' && res.tokens) {
+          finishLogin(res.tokens);
+        } else if (res.status === 'DENIED') {
+          setApproval(null);
+          clearPinChallenge();
+          setError('Login was denied by the administrator on Telegram.');
+        } else if (res.status === 'EXPIRED') {
+          setApproval(null);
+          setError('Approval request expired. Please sign in again.');
+        }
+      } catch (err) {
+        if (!alive) return;
+        const apiErr = toApiError(err);
+        setApproval(null);
+        setError(apiErr.message);
+      }
+    };
+    const id = window.setInterval(() => void poll(), 2000);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
+  }, [approval, finishLogin]);
 
   const expired = remainingSec <= 0;
 
@@ -66,13 +120,16 @@ function VerifyOtpForm() {
     setError(null);
     setNotice(null);
     try {
-      const tokens = await authApi.verifyOtp(challenge.pinToken, code);
-      setTokens(tokens);
-      clearPinChallenge();
-      if (tokens.admin.mustChangePassword || !tokens.admin.hasPin) {
-        router.replace(`/admin/setup?next=${encodeURIComponent(safeNext(params.get('next')))}`);
-      } else {
-        router.replace(safeNext(params.get('next')));
+      const result = await authApi.verifyOtp(challenge.pinToken, code);
+      if (result.requiresApproval && result.approvalToken && result.requestId && result.expiresAt) {
+        setApproval({
+          approvalToken: result.approvalToken,
+          requestId: result.requestId,
+          expiresAt: result.expiresAt,
+        });
+        setRemainingSec(secondsUntil(result.expiresAt));
+      } else if (result.tokens) {
+        finishLogin(result.tokens);
       }
     } catch (err) {
       const apiErr = toApiError(err);
@@ -125,11 +182,55 @@ function VerifyOtpForm() {
 
   if (!challenge) return null;
 
+  if (approval) {
+    return (
+      <Stack spacing={2.5} alignItems="center" textAlign="center" sx={{ py: 1 }}>
+        <Box
+          sx={{
+            width: 56,
+            height: 56,
+            borderRadius: '50%',
+            bgcolor: 'rgba(255, 109, 51, 0.12)',
+            color: 'primary.main',
+            display: 'grid',
+            placeItems: 'center',
+          }}
+        >
+          <VerifiedUserOutlined fontSize="large" />
+        </Box>
+        <Box>
+          <Typography variant="h5" fontWeight={800}>Waiting for Admin Approval</Typography>
+          <Typography color="text.secondary" fontSize={14} sx={{ mt: 0.75 }}>
+            Step 4 of 4 — open Telegram and tap <b>✅ Approve Login</b> for <b>{challenge.email}</b>.
+          </Typography>
+        </Box>
+        <Stack direction="row" spacing={1.25} alignItems="center">
+          <CircularProgress size={18} />
+          <Typography fontSize={13.5} fontWeight={650} color="text.secondary" className="mono">
+            {expired ? 'Approval expired' : `Waiting… ${formatCountdown(remainingSec)}`}
+          </Typography>
+        </Stack>
+        <Button
+          component={Link}
+          href="/admin/login"
+          color="inherit"
+          startIcon={<BackArrow />}
+          onClick={() => {
+            setApproval(null);
+            clearPinChallenge();
+          }}
+        >
+          Cancel &amp; return to login
+        </Button>
+      </Stack>
+    );
+  }
+
   return (
     <form onSubmit={submit} noValidate>
       <Typography variant="h5" fontWeight={800}>Verify Telegram OTP</Typography>
       <Typography color="text.secondary" fontSize={14} sx={{ mb: 3 }}>
-        Step 3 of 3 — enter the 6-digit code sent to Telegram for <b>{challenge.email}</b>
+        Step 3 of 4 — enter the 6-digit code sent to Telegram for <b>{challenge.email}</b>
       </Typography>
       <Stack spacing={2}>
         {notice && <Alert severity="success">{notice}</Alert>}

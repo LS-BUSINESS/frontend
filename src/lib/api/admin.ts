@@ -5,6 +5,7 @@ import type {
   AdminInfo,
   AdminOrderDetail,
   AdminOrderSummary,
+  ApprovalStatusResponse,
   Banner,
   BotStatus,
   BulkResult,
@@ -12,6 +13,7 @@ import type {
   LoginLog,
   Mode,
   OrderStatus,
+  OtpVerifyResult,
   Page,
   PinChallenge,
   Product,
@@ -59,7 +61,9 @@ export const authApi = {
   verifyPin: (pinToken: string, pin: string) =>
     authClient.post<PinChallenge>('/admin/auth/verify-pin', { pinToken, pin }).then((r) => r.data),
   verifyOtp: (pinToken: string, otp: string) =>
-    authClient.post<TokenPair>('/admin/auth/verify-otp', { pinToken, otp }).then((r) => r.data),
+    authClient.post<OtpVerifyResult>('/admin/auth/verify-otp', { pinToken, otp }).then((r) => r.data),
+  approvalStatus: (approvalToken: string, requestId: string) =>
+    authClient.post<ApprovalStatusResponse>('/admin/auth/approval-status', { approvalToken, requestId }).then((r) => r.data),
   resendOtp: (pinToken: string) =>
     authClient.post<PinChallenge>('/admin/auth/resend-otp', { pinToken }).then((r) => r.data),
   completeSetup: (newPassword: string, newPin: string) =>
@@ -152,7 +156,7 @@ export const adminCatalogApi = {
 
 export interface MopField {
   key: string;
-  section: 'CONTACT' | 'SOCIAL' | 'TELEGRAM' | 'PAYMENT' | 'APPEARANCE';
+  section: 'CONTACT' | 'SOCIAL' | 'TELEGRAM' | 'PAYMENT' | 'APPEARANCE' | 'SECURITY';
   type: string;
   value: string | null;
   secret: boolean;
@@ -204,6 +208,16 @@ export const adminSettingsApi = {
   testTelegram: () => adminApi.post<{ sentCount: number; targetCount: number }>('/admin/settings/telegram/test').then((r) => r.data),
   removeSeedData: () => adminApi.post<{ bannersDeleted: number; productsDeleted: number; categoriesDeleted: number }>('/admin/settings/seed-data/remove').then((r) => r.data),
   restoreSeedData: () => adminApi.post<{ bannersRestored: number; productsRestored: number; categoriesRestored: number }>('/admin/settings/seed-data/restore').then((r) => r.data),
+};
+
+export const adminSecurityApi = {
+  status: () => adminApi.get<{ blockedIps: string[] }>('/admin/security/status').then((r) => r.data),
+  blockIp: (ip: string, reason?: string) =>
+    adminApi.post<{ blockedIps: string[] }>('/admin/security/block-ip', { ip, reason }).then((r) => r.data),
+  unblockIp: (ip: string) =>
+    adminApi.delete<{ blockedIps: string[] }>('/admin/security/block-ip', { params: { ip } }).then((r) => r.data),
+  forceLogoutAll: () =>
+    adminApi.post<{ sessionsRevoked: number }>('/admin/security/force-logout').then((r) => r.data),
 };
 
 export const adminStatsApi = {

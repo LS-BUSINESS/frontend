@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
@@ -14,6 +15,7 @@ import TierTable from '@/components/shop/TierTable';
 import Panel from '@/components/shop/ui/Panel';
 import type { Product } from '@/lib/api/types';
 import { useCart } from '@/store/cart';
+import { useShopInfo } from '@/store/shop';
 import { money } from '@/lib/format';
 
 const LOW_STOCK = 20;
@@ -32,8 +34,10 @@ export default function PurchasePanel({ product }: { product: Product }) {
   const t = useTranslations();
   const mode = useCart((s) => s.mode);
   const add = useCart((s) => s.add);
+  const shop = useShopInfo();
   const { enqueueSnackbar } = useSnackbar();
 
+  const buyEnabled = shop.buyEnabled !== false;
   const wholesale = mode === 'WHOLESALE';
   const minQty = wholesale ? product.moq : 1;
   const maxQty = wholesale ? Math.floor(product.stock / product.unitsPerBox) : product.stock;
@@ -79,10 +83,16 @@ export default function PurchasePanel({ product }: { product: Product }) {
         </Stack>
       )}
 
+      {!buyEnabled && (
+        <Alert severity="info" sx={{ mt: 2, borderRadius: '12px' }}>
+          Ordering is temporarily paused by the store owner. Please check back soon or contact us on Telegram.
+        </Alert>
+      )}
+
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25} sx={{ mt: 2.5 }}>
-        <Button fullWidth size="large" variant="contained" startIcon={<AddShoppingCartOutlined />} disabled={!available} onClick={addToCart}
+        <Button fullWidth size="large" variant="contained" startIcon={<AddShoppingCartOutlined />} disabled={!available || !buyEnabled} onClick={addToCart}
           sx={{ borderRadius: '999px', flex: 2 }}>
-          {available ? t('common.addToCart') : t('common.outOfStock')}
+          {!buyEnabled ? 'Ordering paused' : available ? t('common.addToCart') : t('common.outOfStock')}
         </Button>
         <Button fullWidth size="large" variant="outlined" color="inherit" component={Link} href="/cart" sx={{ borderRadius: '999px', flex: 1 }}>
           {t('common.viewCart')}

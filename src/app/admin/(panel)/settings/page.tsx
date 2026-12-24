@@ -7,6 +7,7 @@ import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import PageHeader, { Em } from '@/components/admin/PageHeader';
 import LoginHistoryCard from '@/components/admin/settings/LoginHistoryCard';
+import AdminControlsCard from '@/components/admin/settings/AdminControlsCard';
 import PaymentQrCard from '@/components/admin/settings/PaymentQrCard';
 import SampleDataCard from '@/components/admin/settings/SampleDataCard';
 import { PasswordCard, PinCard } from '@/components/admin/settings/SecurityCards';
@@ -40,6 +41,10 @@ export default function SettingsPage() {
         </Grid>
         <Grid size={{ xs: 12, lg: 4 }}>
           {data ? <PaymentQrCard data={data} onChange={setData} /> : <CardSkeleton height={480} />}
+        </Grid>
+
+        <Grid size={12}>
+          {data ? <AdminControlsCard data={data} onChange={setData} /> : <CardSkeleton height={200} />}
         </Grid>
 
         <Grid size={12}>

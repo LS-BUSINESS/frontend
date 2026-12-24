@@ -52,6 +52,7 @@ export interface ShopInfo {
   sideBannerRight2Link?: string | null;
   sideBannerLeftItems?: SideBannerItem[];
   sideBannerRightItems?: SideBannerItem[];
+  buyEnabled?: boolean;
   wholesaleMinOrder: number;
   orderTtlMinutes: number;
 }
@@ -277,6 +278,19 @@ export interface TokenPair {
   refreshToken: string;
   refreshExpiresAt: string;
   admin: AdminInfo;
+}
+
+export interface OtpVerifyResult {
+  requiresApproval: boolean;
+  approvalToken: string | null;
+  requestId: string | null;
+  expiresAt: string | null;
+  tokens: TokenPair | null;
+}
+
+export interface ApprovalStatusResponse {
+  status: 'PENDING' | 'APPROVED' | 'DENIED' | 'EXPIRED';
+  tokens: TokenPair | null;
 }
 
 export interface AdminOrderSummary {

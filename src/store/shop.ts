@@ -19,6 +19,7 @@ const fallback: ShopInfo = {
   sideBannerRight2Link: null,
   sideBannerLeftItems: [],
   sideBannerRightItems: [],
+  buyEnabled: true,
   wholesaleMinOrder: 300,
   orderTtlMinutes: 30,
 };

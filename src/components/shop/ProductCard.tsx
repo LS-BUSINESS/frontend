@@ -13,6 +13,7 @@ import ProductImage from './ProductImage';
 import PriceBlock from './PriceBlock';
 import CornerSash from './ui/CornerSash';
 import { useCart } from '@/store/cart';
+import { useShopInfo } from '@/store/shop';
 import type { Mode, Product } from '@/lib/api/types';
 import { SHOP, clampLines } from '@/theme/shop';
 
@@ -89,6 +90,7 @@ export default function ProductCard({ product }: { product: Product }) {
   const t = useTranslations();
   const mode = useCart((s) => s.mode);
   const add = useCart((s) => s.add);
+  const buyEnabled = useShopInfo().buyEnabled !== false;
   const { enqueueSnackbar } = useSnackbar();
   const s = productState(product, mode);
   const href = `/products/${product.id}`;
@@ -142,7 +144,7 @@ export default function ProductCard({ product }: { product: Product }) {
 
         {!s.available && <CornerSash tone="dark" label={t('common.outOfStock')} />}
 
-        {s.available && <QuickAdd label={t('common.addToCart')} onAdd={quickAdd} />}
+        {s.available && buyEnabled && <QuickAdd label={t('common.addToCart')} onAdd={quickAdd} />}
       </Box>
 
       <Stack spacing={{ xs: 0.25, sm: 0.5 }} sx={{ p: { xs: 1.25, sm: 1.5, md: 2 }, flex: 1 }}>

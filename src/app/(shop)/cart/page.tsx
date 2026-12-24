@@ -31,6 +31,7 @@ import { useCartQuote, usePriceErrorText } from '@/components/shop/useCartQuote'
 import OrderSummary from '@/components/shop/OrderSummary';
 import PageTitle from '@/components/shop/ui/PageTitle';
 import { useCart, useCartHydrated } from '@/store/cart';
+import { useShopInfo } from '@/store/shop';
 import ProductGridSkeleton from '@/components/shop/ProductGridSkeleton';
 import type { Mode } from '@/lib/api/types';
 import { money } from '@/lib/format';
@@ -39,6 +40,7 @@ import { SHOP } from '@/theme/shop';
 function CartModeSection({ sectionMode }: { sectionMode: Mode }) {
   const t = useTranslations();
   const router = useRouter();
+  const buyEnabled = useShopInfo().buyEnabled !== false;
   const { quote, loading, failed, retry, lines } = useCartQuote(350, sectionMode);
   const setQty = useCart((s) => s.setQty);
   const remove = useCart((s) => s.remove);
@@ -211,11 +213,16 @@ function CartModeSection({ sectionMode }: { sectionMode: Mode }) {
 
                 <Grid size={{ xs: 12, md: 4 }}>
                   <OrderSummary quote={quote} loading={loading}>
+                    {!buyEnabled && (
+                      <Alert severity="info" sx={{ mt: 2, borderRadius: '12px' }}>
+                        Ordering is temporarily paused by the store owner.
+                      </Alert>
+                    )}
                     <Button
                       fullWidth
                       size="large"
                       variant="contained"
-                      disabled={!quote || !quote.valid || loading}
+                      disabled={!buyEnabled || !quote || !quote.valid || loading}
                       endIcon={<ArrowForwardOutlined />}
                       sx={{ mt: 2 }}
                       onClick={() => {
@@ -223,7 +230,7 @@ function CartModeSection({ sectionMode }: { sectionMode: Mode }) {
                         router.push('/checkout');
                       }}
                     >
-                      {t('cart.checkout')}
+                      {buyEnabled ? t('cart.checkout') : 'Ordering paused'}
                     </Button>
                   </OrderSummary>
                 </Grid>

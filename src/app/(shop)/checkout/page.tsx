@@ -145,6 +145,11 @@ export default function CheckoutPage() {
                 </Stack>
               </Stack>
 
+              {shop.buyEnabled === false && (
+                <Alert severity="info" sx={{ borderRadius: '14px' }}>
+                  Ordering is temporarily paused by the store owner. Please check back soon.
+                </Alert>
+              )}
               {quote && !quote.valid && (
                 <Alert severity="warning" sx={{ borderRadius: '14px' }}
                   action={<Button color="inherit" component={Link} href="/cart">{t('cart.title')}</Button>}>
@@ -153,9 +158,9 @@ export default function CheckoutPage() {
               )}
               {submitError && <Alert severity="error" sx={{ borderRadius: '14px' }}>{submitError}</Alert>}
 
-              <Button type="submit" size="large" variant="contained" disabled={!canSubmit || isSubmitting} sx={{ borderRadius: SHOP.radius.pill }}
+              <Button type="submit" size="large" variant="contained" disabled={shop.buyEnabled === false || !canSubmit || isSubmitting} sx={{ borderRadius: SHOP.radius.pill }}
                 startIcon={isSubmitting ? <CircularProgress size={18} color="inherit" /> : undefined}>
-                {isSubmitting ? t('checkout.creating') : quote ? `${t('checkout.continue')} · ${money(quote.total)}` : t('checkout.continue')}
+                {shop.buyEnabled === false ? 'Ordering paused' : isSubmitting ? t('checkout.creating') : quote ? `${t('checkout.continue')} · ${money(quote.total)}` : t('checkout.continue')}
               </Button>
             </Stack>
           </Card>
