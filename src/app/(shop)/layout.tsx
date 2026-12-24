@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import Box from '@mui/material/Box';
 import Header from '@/components/shop/Header';
 import Footer from '@/components/shop/Footer';
+import ShopIntro from '@/components/shop/ShopIntro';
 import SidePosterBanners from '@/components/shop/SidePosterBanners';
 import { TemplateBackdrop, TemplateBottomScene } from '@/components/templates/TemplateSlots';
 import { SHOP } from '@/theme/shop';
@@ -9,6 +10,7 @@ import { SHOP } from '@/theme/shop';
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: SHOP.canvas, position: 'relative' }}>
+      <ShopIntro />
       <TemplateBackdrop />
       <Suspense fallback={<Box sx={{ height: { xs: 144, md: 150 }, bgcolor: '#fff', borderBottom: `1px solid ${SHOP.line}` }} />}>
         <Header />
