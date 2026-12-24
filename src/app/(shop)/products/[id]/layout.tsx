@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 import { DEFAULT_SHOP_NAME } from '@/lib/config';
 import { fetchSeoProduct, getPublicSiteUrl } from '@/lib/seo';
@@ -64,6 +65,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
 
 export default async function ProductDetailLayout({ params, children }: Props) {
   const siteUrl = getPublicSiteUrl();
+  const nonce = headers().get('x-nonce') || undefined;
   const product = await fetchSeoProduct(params.id);
 
   const productJsonLd = product
@@ -102,6 +104,7 @@ export default async function ProductDetailLayout({ params, children }: Props) {
       {productJsonLd && (
         <script
           type="application/ld+json"
+          nonce={nonce}
           dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, '\\u003c') }}
         />
       )}

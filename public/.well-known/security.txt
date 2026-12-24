@@ -1,0 +1,5 @@
+Contact: mailto:security@lsbeauty.shop
+Contact: https://t.me/moewmoew12
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en, km
+Canonical: https://lsbeauty.shop/.well-known/security.txt

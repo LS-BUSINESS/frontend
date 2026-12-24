@@ -1,17 +1,46 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 /**
- * Protects /admin/*:
- * 1. Dynamic HMAC-SHA256 portal gate: when ADMIN_PORTAL_KEY is configured, /admin/login
- *    only opens via a 5-minute signed link issued by the Telegram bot (/admin) or a valid
- *    signed httpOnly `adm_gate` cookie.
- * 2. Session gate: /admin/* (except auth pages) requires a cryptographically verified
- *    HttpOnly `adm_rt` refresh JWT (HS256 signed with SHA-256(JWT_SECRET), matching JwtService).
+ * 1. Per-request cryptographic CSP nonce for all HTML pages (eliminates script-src 'unsafe-inline').
+ *    Next.js 14 reads the `Content-Security-Policy` / `x-nonce` request headers and automatically
+ *    attaches the nonce to its inline hydration scripts.
+ * 2. Protects /admin/*:
+ *    - Dynamic HMAC-SHA256 portal gate when ADMIN_PORTAL_KEY is configured.
+ *    - Cryptographic HS256 verification of the HttpOnly `adm_rt` refresh JWT.
  */
 const REFRESH_COOKIE = 'adm_rt';
 const PORTAL_COOKIE = 'adm_gate';
 const GATE_COOKIE_TTL_SECONDS = 60 * 60 * 24;
 const JWT_ISSUER = 'cosmetics-shop';
+
+function generateNonce(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary);
+}
+
+function buildCsp(nonce: string, isHttps: boolean): string {
+  const isDev = process.env.NODE_ENV !== 'production';
+  const scriptSrc = isDev
+    ? `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-eval'`
+    : `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`;
+  const directives = [
+    "default-src 'self'",
+    scriptSrc,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com data:",
+    "img-src 'self' data: blob: https:",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+  ];
+  if (isHttps) directives.push('upgrade-insecure-requests');
+  return directives.join('; ') + ';';
+}
 
 function toBase64Url(bytes: Uint8Array): string {
   let binary = '';
@@ -99,57 +128,84 @@ async function verifyGateCookie(secret: string, raw: string | undefined): Promis
 
 export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
-  const portalKey = process.env.ADMIN_PORTAL_KEY?.trim();
-  const jwtSecret = process.env.JWT_SECRET?.trim();
-  const token = req.cookies.get(REFRESH_COOKIE)?.value;
-  const hasValidSession = await verifyRefreshJwt(token, jwtSecret);
+  const isHttps =
+    req.nextUrl.protocol === 'https:' ||
+    req.headers.get('x-forwarded-proto')?.split(',')[0].trim().toLowerCase() === 'https';
 
-  if (portalKey) {
-    const keyParam = req.nextUrl.searchParams.get('key');
-    if (keyParam) {
-      const validLink = await verifyPortalLinkToken(portalKey, keyParam);
-      if (!validLink) {
-        return NextResponse.rewrite(new URL('/__not_found', req.url), { status: 404 });
-      }
-      const cleanUrl = req.nextUrl.clone();
-      cleanUrl.searchParams.delete('key');
-      const res = NextResponse.redirect(cleanUrl);
-      const cookieExp = Math.floor(Date.now() / 1000) + GATE_COOKIE_TTL_SECONDS;
-      const signedCookie = await signGateCookie(portalKey, cookieExp);
-      res.cookies.set(PORTAL_COOKIE, signedCookie, {
-        httpOnly: true,
-        sameSite: 'lax',
-        secure: req.nextUrl.protocol === 'https:',
-        path: '/admin',
-        maxAge: GATE_COOKIE_TTL_SECONDS,
-      });
-      return res;
-    }
+  const nonce = generateNonce();
+  const csp = buildCsp(nonce, isHttps);
 
-    const hasPortalGate = await verifyGateCookie(portalKey, req.cookies.get(PORTAL_COOKIE)?.value);
-    if (!hasPortalGate && !hasValidSession) {
-      return NextResponse.rewrite(new URL('/__not_found', req.url), { status: 404 });
-    }
-  }
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set('x-nonce', nonce);
+  requestHeaders.set('Content-Security-Policy', csp);
 
-  if (
-    pathname.startsWith('/admin/login') ||
-    pathname.startsWith('/admin/verify-pin') ||
-    pathname.startsWith('/admin/verify-otp')
-  ) {
-    return NextResponse.next();
-  }
-  if (!hasValidSession) {
-    const url = req.nextUrl.clone();
-    url.pathname = '/admin/login';
-    url.search = `?next=${encodeURIComponent(pathname + search)}${token ? '&expired=1' : ''}`;
-    const res = NextResponse.redirect(url);
-    if (token) res.cookies.delete(REFRESH_COOKIE);
+  const withCsp = (res: NextResponse) => {
+    res.headers.set('Content-Security-Policy', csp);
     return res;
+  };
+
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    const portalKey = process.env.ADMIN_PORTAL_KEY?.trim();
+    const jwtSecret = process.env.JWT_SECRET?.trim();
+    const token = req.cookies.get(REFRESH_COOKIE)?.value;
+    const hasValidSession = await verifyRefreshJwt(token, jwtSecret);
+
+    if (portalKey) {
+      const keyParam = req.nextUrl.searchParams.get('key');
+      if (keyParam) {
+        const validLink = await verifyPortalLinkToken(portalKey, keyParam);
+        if (!validLink) {
+          return withCsp(NextResponse.rewrite(new URL('/__not_found', req.url), { status: 404 }));
+        }
+        const cleanUrl = req.nextUrl.clone();
+        cleanUrl.searchParams.delete('key');
+        const res = NextResponse.redirect(cleanUrl);
+        const cookieExp = Math.floor(Date.now() / 1000) + GATE_COOKIE_TTL_SECONDS;
+        const signedCookie = await signGateCookie(portalKey, cookieExp);
+        res.cookies.set(PORTAL_COOKIE, signedCookie, {
+          httpOnly: true,
+          sameSite: 'lax',
+          secure: isHttps,
+          path: '/admin',
+          maxAge: GATE_COOKIE_TTL_SECONDS,
+        });
+        return withCsp(res);
+      }
+
+      const hasPortalGate = await verifyGateCookie(portalKey, req.cookies.get(PORTAL_COOKIE)?.value);
+      if (!hasPortalGate && !hasValidSession) {
+        return withCsp(NextResponse.rewrite(new URL('/__not_found', req.url), { status: 404 }));
+      }
+    }
+
+    if (
+      pathname.startsWith('/admin/login') ||
+      pathname.startsWith('/admin/verify-pin') ||
+      pathname.startsWith('/admin/verify-otp')
+    ) {
+      return withCsp(NextResponse.next({ request: { headers: requestHeaders } }));
+    }
+    if (!hasValidSession) {
+      const url = req.nextUrl.clone();
+      url.pathname = '/admin/login';
+      url.search = `?next=${encodeURIComponent(pathname + search)}${token ? '&expired=1' : ''}`;
+      const res = NextResponse.redirect(url);
+      if (token) res.cookies.delete(REFRESH_COOKIE);
+      return withCsp(res);
+    }
   }
-  return NextResponse.next();
+
+  return withCsp(NextResponse.next({ request: { headers: requestHeaders } }));
 }
 
 export const config = {
-  matcher: ['/admin', '/admin/:path*'],
+  matcher: [
+    {
+      source: '/((?!api|_next/static|_next/image|uploads|banners|demo-products|templates|khmerNewYear|favicon\\.ico|robots\\.txt|sitemap\\.xml|\\.well-known|.*\\.(?:png|jpg|jpeg|webp|svg|ico|gif|mp3|woff2?)$).*)',
+      missing: [
+        { type: 'header', key: 'next-router-prefetch' },
+        { type: 'header', key: 'purpose', value: 'prefetch' },
+      ],
+    },
+  ],
 };
