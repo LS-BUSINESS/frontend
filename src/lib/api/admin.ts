@@ -110,6 +110,11 @@ export const adminProductsApi = {
   }) => adminApi.post<Product[]>('/admin/products/promotions/apply', body).then((r) => r.data),
   clearPromotions: (productIds: number[]) =>
     adminApi.post<Product[]>('/admin/products/promotions/clear', { productIds }).then((r) => r.data),
+  applyWholesaleTiers: (
+    productIds: number[],
+    tiers: Array<{ minBoxes: number; maxBoxes: number | null; pricingType: 'PERCENT' | 'PRICE'; value: number }>
+  ) =>
+    adminApi.post<Product[]>('/admin/products/wholesale-tiers/bulk', { productIds, tiers }).then((r) => r.data),
   parseImport: (file: File) => {
     const form = new FormData();
     form.append('file', file);

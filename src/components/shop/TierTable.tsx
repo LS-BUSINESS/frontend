@@ -35,6 +35,7 @@ export default function TierTable({ tiers, unitsPerBox, activeQty }: { tiers: Ti
         <TableBody>
           {tiers.map((tier) => {
             const active = isActive(tier);
+            const hasPromo = tier.originalUnitPrice != null && tier.originalUnitPrice > tier.unitPrice;
             return (
               <TableRow key={tier.minBoxes} sx={active ? { bgcolor: 'rgba(255,109,51,0.08)' } : undefined}>
                 <TableCell sx={{ fontWeight: active ? 700 : 500 }}>
@@ -42,7 +43,12 @@ export default function TierTable({ tiers, unitsPerBox, activeQty }: { tiers: Ti
                     ? t('tierBoxesPlus', { min: tier.minBoxes })
                     : t('tierBoxes', { min: tier.minBoxes, max: tier.maxBoxes })}
                 </TableCell>
-                <TableCell align="right" className="mono" sx={{ fontWeight: 700, color: active ? 'primary.main' : undefined }}>
+                <TableCell align="right" className="mono" sx={{ fontWeight: 700, color: active || hasPromo ? 'primary.main' : undefined }}>
+                  {hasPromo && (
+                    <Box component="span" sx={{ color: 'text.disabled', textDecoration: 'line-through', fontWeight: 500, mr: 0.75, fontSize: '0.88em' }}>
+                      {money(tier.originalUnitPrice!)}
+                    </Box>
+                  )}
                   {money(tier.unitPrice)}
                 </TableCell>
                 <TableCell align="right" className="mono" sx={{ color: 'text.secondary' }}>

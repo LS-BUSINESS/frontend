@@ -41,7 +41,7 @@ import UiTemplateCard from '@/components/admin/settings/UiTemplateCard';
 import { adminProductsApi, adminPromotionsApi } from '@/lib/api/admin';
 import { errorMessage } from '@/lib/api/client';
 import { dateTime, money } from '@/lib/format';
-import type { Product, PromotionEvent } from '@/lib/api/types';
+import type { Product, PromoApplyMode, PromotionEvent } from '@/lib/api/types';
 
 const PRESET_EVENTS = [
   'Merry Christmas',
@@ -87,6 +87,7 @@ export default function AdminPromotionsPage() {
   const [customEvent, setCustomEvent] = useState('');
   const [discountType, setDiscountType] = useState<'PERCENT' | 'PRICE'>('PERCENT');
   const [discountValue, setDiscountValue] = useState('15');
+  const [applyMode, setApplyMode] = useState<PromoApplyMode>('RETAIL');
   const [startsAt, setStartsAt] = useState('');
   const [endsAt, setEndsAt] = useState('');
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -119,6 +120,7 @@ export default function AdminPromotionsPage() {
     setCustomEvent('');
     setDiscountType('PERCENT');
     setDiscountValue('15');
+    setApplyMode('RETAIL');
     setStartsAt('');
     setEndsAt('');
     setSelectedIds([]);
@@ -137,6 +139,7 @@ export default function AdminPromotionsPage() {
     }
     setDiscountType(ev.discountType);
     setDiscountValue(String(ev.discountValue));
+    setApplyMode(ev.applyMode || 'RETAIL');
     setStartsAt(toDatetimeLocal(ev.startsAt));
     setEndsAt(toDatetimeLocal(ev.endsAt));
     setSelectedIds(ev.productIds);
@@ -210,6 +213,7 @@ export default function AdminPromotionsPage() {
         name: effectiveEventName,
         discountType,
         discountValue: numVal,
+        applyMode,
         startsAt: startsAt ? new Date(startsAt).toISOString() : null,
         endsAt: endsAt ? new Date(endsAt).toISOString() : null,
         enabled: editing ? editing.enabled : true,
@@ -330,6 +334,13 @@ export default function AdminPromotionsPage() {
                           label={ev.discountType === 'PERCENT' ? `-${ev.discountValue}%` : `Sale ${money(ev.discountValue)}`}
                           sx={{ fontWeight: 700 }}
                         />
+                        <Chip
+                          size="small"
+                          variant="outlined"
+                          color={ev.applyMode === 'WHOLESALE' ? 'secondary' : ev.applyMode === 'BOTH' ? 'primary' : 'default'}
+                          label={ev.applyMode === 'BOTH' ? 'Retail + Wholesale' : ev.applyMode === 'WHOLESALE' ? 'Wholesale' : 'Retail'}
+                          sx={{ fontWeight: 650 }}
+                        />
                       </Stack>
                       <Stack direction="row" spacing={0.25} alignItems="center" flexShrink={0}>
                         <Tooltip title={ev.enabled ? 'Disable event' : 'Enable event'}>
@@ -405,6 +416,31 @@ export default function AdminPromotionsPage() {
         <DialogContent dividers>
           <Stack spacing={2.5} sx={{ pt: 0.5 }}>
             <Grid container spacing={2}>
+              <Grid size={12}>
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ sm: 'center' }} justifyContent="space-between">
+                  <Box>
+                    <Typography fontSize={13} fontWeight={700}>Apply discount to</Typography>
+                    <Typography fontSize={12} color="text.secondary">
+                      Choose Retail (per piece), Wholesale (box tiers), or Both.
+                    </Typography>
+                  </Box>
+                  <ToggleButtonGroup
+                    size="small"
+                    exclusive
+                    value={applyMode}
+                    onChange={(_, v: PromoApplyMode | null) => {
+                      if (!v) return;
+                      setApplyMode(v);
+                      if (v === 'BOTH') setDiscountType('PERCENT');
+                    }}
+                  >
+                    <ToggleButton value="RETAIL" sx={{ px: 2, fontWeight: 700 }}>Retail</ToggleButton>
+                    <ToggleButton value="WHOLESALE" sx={{ px: 2, fontWeight: 700 }}>Wholesale</ToggleButton>
+                    <ToggleButton value="BOTH" sx={{ px: 2, fontWeight: 700 }}>Both</ToggleButton>
+                  </ToggleButtonGroup>
+                </Stack>
+              </Grid>
+
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   select

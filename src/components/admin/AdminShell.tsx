@@ -29,6 +29,7 @@ import Inventory2Outlined from '@mui/icons-material/Inventory2Outlined';
 import PlaylistAddOutlined from '@mui/icons-material/PlaylistAddOutlined';
 import CategoryOutlined from '@mui/icons-material/CategoryOutlined';
 import LocalOfferOutlined from '@mui/icons-material/LocalOfferOutlined';
+import PercentOutlined from '@mui/icons-material/PercentOutlined';
 import ViewCarouselOutlined from '@mui/icons-material/ViewCarouselOutlined';
 import SettingsOutlined from '@mui/icons-material/SettingsOutlined';
 import LogoutOutlined from '@mui/icons-material/LogoutOutlined';
@@ -47,6 +48,7 @@ const NAV = [
   { href: '/admin/products', label: 'Products', icon: <Inventory2Outlined />, exact: true },
   { href: '/admin/products/new', label: 'Bulk add products', icon: <PlaylistAddOutlined /> },
   { href: '/admin/promotions', label: 'Promotions', icon: <LocalOfferOutlined /> },
+  { href: '/admin/wholesale-discounts', label: 'Wholesale discounts', icon: <PercentOutlined /> },
   { href: '/admin/categories', label: 'Categories', icon: <CategoryOutlined /> },
   { href: '/admin/banners', label: 'Banners', icon: <ViewCarouselOutlined /> },
   { href: '/admin/settings', label: 'Settings', icon: <SettingsOutlined /> },

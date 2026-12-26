@@ -61,6 +61,7 @@ export interface Tier {
   minBoxes: number;
   maxBoxes: number | null;
   unitPrice: number;
+  originalUnitPrice?: number | null;
 }
 
 export interface Product {
@@ -83,6 +84,8 @@ export interface Product {
   promoEndsAt?: string | null;
   onPromotion?: boolean;
   promotionStatus?: 'NONE' | 'SCHEDULED' | 'ACTIVE' | 'EXPIRED';
+  wholesalePromoEvent?: string | null;
+  wholesaleDiscountPct?: number | null;
   unitsPerBox: number;
   moq: number;
   stock: number;
@@ -228,11 +231,14 @@ export interface PromoProductSummary {
   computedSalePrice: number | null;
 }
 
+export type PromoApplyMode = 'RETAIL' | 'WHOLESALE' | 'BOTH';
+
 export interface PromotionEvent {
   id: number;
   name: string;
   discountType: 'PERCENT' | 'PRICE';
   discountValue: number;
+  applyMode: PromoApplyMode;
   startsAt: string | null;
   endsAt: string | null;
   enabled: boolean;
@@ -247,6 +253,7 @@ export interface PromotionEventInput {
   name: string;
   discountType: 'PERCENT' | 'PRICE';
   discountValue: number;
+  applyMode?: PromoApplyMode;
   startsAt?: string | null;
   endsAt?: string | null;
   enabled?: boolean;

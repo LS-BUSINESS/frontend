@@ -139,6 +139,10 @@ export default function ProductCard({ product }: { product: Product }) {
           sx={{ position: 'absolute', top: { xs: 8, sm: 10 }, right: { xs: 8, sm: 10 }, left: 56, pointerEvents: 'none' }}>
           {s.onSale && s.salePct > 0 && <Badge tone="sale">{`-${s.salePct}%`}</Badge>}
           {s.onSale && product.promoEvent && <Badge tone="dark">{product.promoEvent}</Badge>}
+          {s.wholesale && product.wholesaleDiscountPct != null && product.wholesaleDiscountPct > 0 && (
+            <Badge tone="sale">{`-${product.wholesaleDiscountPct}%`}</Badge>
+          )}
+          {s.wholesale && product.wholesalePromoEvent && <Badge tone="dark">{product.wholesalePromoEvent}</Badge>}
           {s.wholesale && <Badge tone="dark">{t('product.moqBadge', { n: product.moq })}</Badge>}
         </Stack>
 
