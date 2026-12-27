@@ -27,7 +27,7 @@ export default function OrderTimeline({ order }: { order: PublicOrder }) {
         const done = !!s.at;
         const current = i === next;
         return (
-          <Stack key={s.label} direction="row" spacing={1.75} sx={{ position: 'relative', pb: i < steps.length - 1 ? 2.25 : 0 }}>
+          <Stack key={s.label} direction="row" spacing={1.75} useFlexGap alignItems="center" sx={{ position: 'relative', pb: i < steps.length - 1 ? 2.25 : 0 }}>
             {i < steps.length - 1 && (
               <Box sx={{ position: 'absolute', left: 11, top: 26, bottom: 2, width: 2, borderRadius: 1, bgcolor: steps[i + 1].at ? 'success.main' : SHOP.line }} />
             )}
