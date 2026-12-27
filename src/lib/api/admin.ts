@@ -87,7 +87,7 @@ export const adminOrdersApi = {
       .then((r) => r.data),
   detail: (id: number) => adminApi.get<AdminOrderDetail>(`/admin/orders/${id}`).then((r) => r.data),
   proof: (id: number) => adminApi.get<Blob>(`/admin/orders/${id}/proof`, { responseType: 'blob' }).then((r) => r.data),
-  action: (id: number, action: 'confirm' | 'reject' | 'complete' | 'cancel') =>
+  action: (id: number, action: 'confirm' | 'reject' | 'accept' | 'complete' | 'cancel') =>
     adminApi.post<AdminOrderDetail>(`/admin/orders/${id}/${action}`).then((r) => r.data),
 };
 

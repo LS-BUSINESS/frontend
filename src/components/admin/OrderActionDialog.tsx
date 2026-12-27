@@ -8,7 +8,7 @@ import { errorMessage } from '@/lib/api/client';
 import { money } from '@/lib/format';
 import type { AdminOrderDetail, AdminOrderSummary } from '@/lib/api/types';
 
-export type OrderAction = 'confirm' | 'reject' | 'complete' | 'cancel';
+export type OrderAction = 'confirm' | 'reject' | 'accept' | 'complete' | 'cancel';
 
 const COPY: Record<OrderAction, { title: string; text: (o: AdminOrderSummary) => string; label: string; danger: boolean; done: string }> = {
   confirm: {
@@ -24,6 +24,13 @@ const COPY: Record<OrderAction, { title: string; text: (o: AdminOrderSummary) =>
     label: 'Reject payment',
     danger: true,
     done: 'Payment rejected',
+  },
+  accept: {
+    title: 'Accept order?',
+    text: (o) => `Notify ${o.customerName} on Telegram that ${o.orderNumber} is accepted and being prepared for delivery, and update the Telegram admin alert.`,
+    label: 'Accept order',
+    danger: false,
+    done: 'Order accepted',
   },
   complete: {
     title: 'Mark as completed?',
@@ -49,7 +56,7 @@ export function allowedActions(status: AdminOrderSummary['status']): OrderAction
     case 'PENDING':
       return ['cancel'];
     case 'SUCCESS':
-      return ['complete'];
+      return ['accept', 'complete'];
     default:
       return [];
   }

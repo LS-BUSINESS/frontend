@@ -31,6 +31,7 @@ import type { AdminOrderDetail } from '@/lib/api/types';
 const ACTION_BUTTON: Record<OrderAction, { label: string; color: 'success' | 'error' | 'primary' | 'inherit'; variant: 'contained' | 'outlined' }> = {
   confirm: { label: 'Confirm payment', color: 'success', variant: 'contained' },
   reject: { label: 'Reject', color: 'error', variant: 'outlined' },
+  accept: { label: 'Accept order', color: 'success', variant: 'contained' },
   complete: { label: 'Mark completed', color: 'primary', variant: 'contained' },
   cancel: { label: 'Cancel order', color: 'inherit', variant: 'outlined' },
 };
