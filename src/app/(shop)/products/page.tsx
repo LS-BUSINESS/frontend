@@ -97,16 +97,21 @@ function ProductsView() {
           ) : (
             <>
               <ProductGrid products={data?.content ?? null} columns={COLUMNS} skeletonCount={9} />
-              {data && data.totalPages > 1 && (
-                <Stack alignItems="center" sx={{ mt: 5 }}>
+              {data && data.totalElements > 0 && (
+                <Stack alignItems="center" spacing={1} sx={{ mt: 5 }}>
                   <Pagination
                     color="primary"
                     shape="rounded"
-                    count={data.totalPages}
+                    showFirstButton
+                    showLastButton
+                    count={Math.max(1, data.totalPages)}
                     page={data.page + 1}
                     onChange={(_, p) => { update({ page: String(p) }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                     sx={{ '& .MuiPaginationItem-root': { borderRadius: SHOP.radius.sm, fontWeight: 600 } }}
                   />
+                  <Typography fontSize={12.5} color={SHOP.muted} className="mono">
+                    {data.page * PAGE_SIZE + 1}–{Math.min((data.page + 1) * PAGE_SIZE, data.totalElements)} / {data.totalElements}
+                  </Typography>
                 </Stack>
               )}
             </>
@@ -126,7 +131,7 @@ function ProductsView() {
 
 export default function ProductsPage() {
   return (
-    <Suspense fallback={<Container maxWidth="lg" sx={{ py: 4 }}><ProductGridSkeleton count={PAGE_SIZE} /></Container>}>
+    <Suspense fallback={<Container maxWidth="lg" sx={{ py: 4 }}><ProductGridSkeleton count={9} /></Container>}>
       <ProductsView />
     </Suspense>
   );

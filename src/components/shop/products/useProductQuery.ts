@@ -6,7 +6,7 @@ import { shopApi, type ProductQuery } from '@/lib/api/public';
 import type { Page, Product } from '@/lib/api/types';
 import { useCart } from '@/store/cart';
 
-export const PAGE_SIZE = 12;
+export const PAGE_SIZE = 200;
 
 const num = (v: string | null) => (v ? Number(v) : undefined);
 
