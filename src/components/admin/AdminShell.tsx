@@ -34,7 +34,9 @@ import ViewCarouselOutlined from '@mui/icons-material/ViewCarouselOutlined';
 import SettingsOutlined from '@mui/icons-material/SettingsOutlined';
 import LogoutOutlined from '@mui/icons-material/LogoutOutlined';
 import StorefrontOutlined from '@mui/icons-material/StorefrontOutlined';
+import { useTranslations } from 'next-intl';
 import LogoMark from '@/components/shop/LogoMark';
+import AdminLanguageSwitch from '@/components/admin/AdminLanguageSwitch';
 import { adminOrdersApi, authApi } from '@/lib/api/admin';
 import { forceLogout, refreshAccessToken } from '@/lib/api/client';
 import { jwtExpiry, useAdminAuth } from '@/lib/adminSession';
@@ -43,18 +45,19 @@ import { useShopInfo } from '@/store/shop';
 const WIDTH = 248;
 
 const NAV = [
-  { href: '/admin', label: 'Dashboard', icon: <DashboardOutlined />, exact: true },
-  { href: '/admin/orders', label: 'Orders', icon: <ReceiptLongOutlined />, badge: true },
-  { href: '/admin/products', label: 'Products', icon: <Inventory2Outlined />, exact: true },
-  { href: '/admin/products/new', label: 'Bulk add products', icon: <PlaylistAddOutlined /> },
-  { href: '/admin/promotions', label: 'Promotions', icon: <LocalOfferOutlined /> },
-  { href: '/admin/wholesale-discounts', label: 'Wholesale discounts', icon: <PercentOutlined /> },
-  { href: '/admin/categories', label: 'Categories', icon: <CategoryOutlined /> },
-  { href: '/admin/banners', label: 'Banners', icon: <ViewCarouselOutlined /> },
-  { href: '/admin/settings', label: 'Settings', icon: <SettingsOutlined /> },
-];
+  { href: '/admin', labelKey: 'nav.dashboard', icon: <DashboardOutlined />, exact: true },
+  { href: '/admin/orders', labelKey: 'nav.orders', icon: <ReceiptLongOutlined />, badge: true },
+  { href: '/admin/products', labelKey: 'nav.products', icon: <Inventory2Outlined />, exact: true },
+  { href: '/admin/products/new', labelKey: 'nav.bulkAdd', icon: <PlaylistAddOutlined /> },
+  { href: '/admin/promotions', labelKey: 'nav.promotions', icon: <LocalOfferOutlined /> },
+  { href: '/admin/wholesale-discounts', labelKey: 'nav.wholesaleDiscounts', icon: <PercentOutlined /> },
+  { href: '/admin/categories', labelKey: 'nav.categories', icon: <CategoryOutlined /> },
+  { href: '/admin/banners', labelKey: 'nav.banners', icon: <ViewCarouselOutlined /> },
+  { href: '/admin/settings', labelKey: 'nav.settings', icon: <SettingsOutlined /> },
+] as const;
 
 export default function AdminShell({ children }: { children: ReactNode }) {
+  const t = useTranslations('admin');
   const pathname = usePathname();
   const desktop = useMediaQuery('(min-width:1024px)', { noSsr: true });
   const shop = useShopInfo();
@@ -124,7 +127,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
       <Stack direction="row" spacing={1.25} alignItems="center" sx={{ px: 2.5, height: 64 }}>
         <Box sx={{ minWidth: 0 }}>
           <Typography fontWeight={800} fontSize={15} noWrap>{shop.shopName}</Typography>
-          <Typography fontSize={11} color="text.secondary">Admin panel</Typography>
+          <Typography fontSize={11} color="text.secondary">{t('panelSubtitle')}</Typography>
         </Box>
       </Stack>
       <Divider />
@@ -134,16 +137,16 @@ export default function AdminShell({ children }: { children: ReactNode }) {
             key={n.href}
             component={Link}
             href={n.href}
-            selected={isActive(n.href, n.exact)}
+            selected={isActive(n.href, 'exact' in n ? n.exact : undefined)}
             sx={{
               borderRadius: 2.5, mb: 0.5,
               '&.Mui-selected': { bgcolor: '#fff1ea', color: 'primary.dark', '& .MuiListItemIcon-root': { color: 'primary.main' } },
             }}
           >
             <ListItemIcon sx={{ minWidth: 38 }}>
-              {n.badge ? <Badge color="primary" badgeContent={awaiting} max={99}>{n.icon}</Badge> : n.icon}
+              {'badge' in n && n.badge ? <Badge color="primary" badgeContent={awaiting} max={99}>{n.icon}</Badge> : n.icon}
             </ListItemIcon>
-            <ListItemText primary={n.label} primaryTypographyProps={{ fontSize: 14, fontWeight: 600 }} />
+            <ListItemText primary={t(n.labelKey)} primaryTypographyProps={{ fontSize: 14, fontWeight: 600 }} />
           </ListItemButton>
         ))}
       </List>
@@ -151,11 +154,11 @@ export default function AdminShell({ children }: { children: ReactNode }) {
       <List sx={{ px: 1.5, py: 1 }}>
         <ListItemButton component="a" href="/" target="_blank" sx={{ borderRadius: 2.5 }}>
           <ListItemIcon sx={{ minWidth: 38 }}><StorefrontOutlined /></ListItemIcon>
-          <ListItemText primary="View shop" primaryTypographyProps={{ fontSize: 14 }} />
+          <ListItemText primary={t('nav.viewShop')} primaryTypographyProps={{ fontSize: 14 }} />
         </ListItemButton>
         <ListItemButton onClick={logout} sx={{ borderRadius: 2.5 }}>
           <ListItemIcon sx={{ minWidth: 38 }}><LogoutOutlined /></ListItemIcon>
-          <ListItemText primary="Log out" primaryTypographyProps={{ fontSize: 14 }} />
+          <ListItemText primary={t('nav.logout')} primaryTypographyProps={{ fontSize: 14 }} />
         </ListItemButton>
       </List>
     </Box>
@@ -184,8 +187,12 @@ export default function AdminShell({ children }: { children: ReactNode }) {
               <IconButton edge="start" onClick={() => setMobileOpen(true)} aria-label="Open menu"><MenuOutlined /></IconButton>
             )}
             <Typography fontWeight={800} sx={{ flex: 1 }} noWrap>
-              {NAV.slice().reverse().find((n) => isActive(n.href, n.exact))?.label ?? 'Admin'}
+              {(() => {
+                const hit = NAV.slice().reverse().find((n) => isActive(n.href, 'exact' in n ? n.exact : undefined));
+                return hit ? t(hit.labelKey) : t('title');
+              })()}
             </Typography>
+            <AdminLanguageSwitch />
             <Tooltip title={admin?.email ?? ''}>
               <IconButton onClick={(e) => setMenu(e.currentTarget)} aria-label="Account menu" sx={{ p: 0.5 }}>
                 <LogoMark size={34} />
@@ -198,10 +205,10 @@ export default function AdminShell({ children }: { children: ReactNode }) {
               </Box>
               <Divider />
               <MenuItem component={Link} href="/admin/settings" onClick={() => setMenu(null)}>
-                <ListItemIcon><SettingsOutlined fontSize="small" /></ListItemIcon>Settings
+                <ListItemIcon><SettingsOutlined fontSize="small" /></ListItemIcon>{t('nav.settings')}
               </MenuItem>
               <MenuItem onClick={logout}>
-                <ListItemIcon><LogoutOutlined fontSize="small" /></ListItemIcon>Log out
+                <ListItemIcon><LogoutOutlined fontSize="small" /></ListItemIcon>{t('nav.logout')}
               </MenuItem>
             </Menu>
           </Toolbar>

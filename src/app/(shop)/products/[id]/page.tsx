@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 import Box from '@mui/material/Box';
 import Breadcrumbs from '@mui/material/Breadcrumbs';
 import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
 import Container from '@mui/material/Container';
 import Grid from '@mui/material/Grid2';
 import Skeleton from '@mui/material/Skeleton';
@@ -22,8 +23,9 @@ import ProductGallery from '@/components/shop/product/ProductGallery';
 import PurchasePanel from '@/components/shop/product/PurchasePanel';
 import Panel from '@/components/shop/ui/Panel';
 import { shopApi } from '@/lib/api/public';
-import type { Product } from '@/lib/api/types';
+import type { Product, ProductVariant } from '@/lib/api/types';
 import { useCart } from '@/store/cart';
+import { money } from '@/lib/format';
 import { SHOP } from '@/theme/shop';
 
 /** `undefined` while loading, `null` when not found. */
@@ -70,6 +72,20 @@ export default function ProductDetailPage() {
   const mode = useCart((s) => s.mode);
   const product = useProduct(id);
   const wholesale = mode === 'WHOLESALE';
+  const [selectedVariantId, setSelectedVariantId] = useState<number | null>(null);
+
+  const variants = product?.variants ?? [];
+  useEffect(() => {
+    if (!product?.variants?.length) {
+      setSelectedVariantId(null);
+      return;
+    }
+    const firstAvailable = product.variants.find((v) => v.stock > 0) ?? product.variants[0];
+    setSelectedVariantId(firstAvailable.id);
+  }, [product?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const selectedVariant: ProductVariant | null =
+    variants.find((v) => v.id === selectedVariantId) ?? variants[0] ?? null;
 
   if (product === null) {
     return (
@@ -110,9 +126,47 @@ export default function ProductDetailPage() {
                 )}
               </Box>
 
-              <PriceBlock product={product} mode={mode} size="lg" />
+              <PriceBlock product={product} mode={mode} size="lg" variant={selectedVariant} />
+
+              {variants.length > 0 && (
+                <Box>
+                  <Typography fontSize={13} fontWeight={700} color="text.secondary" sx={{ mb: 1 }}>
+                    Option / Variant:{' '}
+                    <Box component="span" sx={{ color: SHOP.ink }}>{selectedVariant?.name}</Box>
+                  </Typography>
+                  <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                    {variants.map((v) => {
+                      const active = selectedVariant?.id === v.id;
+                      const out = v.stock <= 0;
+                      const showPrice = !wholesale && v.retailPrice != null && v.price !== product.price;
+                      return (
+                        <Chip
+                          key={v.id}
+                          clickable
+                          onClick={() => setSelectedVariantId(v.id)}
+                          label={
+                            showPrice
+                              ? `${v.name} · ${money(v.price)}${out ? ' (Out)' : ''}`
+                              : `${v.name}${out ? ' (Out)' : ''}`
+                          }
+                          variant={active ? 'filled' : 'outlined'}
+                          sx={{
+                            borderRadius: SHOP.radius.sm,
+                            fontWeight: active ? 700 : 500,
+                            opacity: out && !active ? 0.55 : 1,
+                            ...(active
+                              ? { bgcolor: 'primary.main', color: '#fff', borderColor: 'primary.main', '&:hover': { bgcolor: 'primary.dark' } }
+                              : { bgcolor: '#fff', borderColor: SHOP.line, color: SHOP.ink }),
+                          }}
+                        />
+                      );
+                    })}
+                  </Stack>
+                </Box>
+              )}
+
               <Box><ModeToggle /></Box>
-              <PurchasePanel product={product} />
+              <PurchasePanel product={product} variant={selectedVariant} />
               <Details product={product} />
             </Stack>
           </Grid>

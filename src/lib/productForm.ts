@@ -4,12 +4,19 @@ import type { Category, Product, ProductInput } from './api/types';
 /**
  * Product form model shared by the edit dialog and the bulk editor.
  * Inputs hold strings (what text fields produce); toProductInput converts them for the API.
- * The rules mirror the backend (ProductService.validate / validateTiers).
+ * The rules mirror the backend (ProductService.validate / validateTiers / validateVariants).
  */
 export interface TierFormValues {
   minBoxes: string;
   maxBoxes: string;
   unitPrice: string;
+}
+
+export interface VariantFormValues {
+  id?: number;
+  name: string;
+  retailPrice: string;
+  stock: string;
 }
 
 export interface ProductFormValues {
@@ -25,6 +32,7 @@ export interface ProductFormValues {
   howToUse: string;
   images: string[];
   tiers: TierFormValues[];
+  variants: VariantFormValues[];
   featured: boolean;
   active: boolean;
 }
@@ -36,6 +44,13 @@ const tierSchema = z.object({
   minBoxes: z.string().trim().regex(int, 'Whole number').refine((v) => Number(v) >= 1, 'At least 1'),
   maxBoxes: z.string().trim().refine((v) => v === '' || (int.test(v) && Number(v) >= 1), 'Whole number or empty'),
   unitPrice: z.string().trim().regex(money, 'Price like 12.50'),
+});
+
+const variantSchema = z.object({
+  id: z.number().optional(),
+  name: z.string().trim().min(1, 'Required').max(120),
+  retailPrice: z.string().trim().refine((v) => v === '' || money.test(v), 'Price like 12.50 or empty'),
+  stock: z.string().trim().regex(int, 'Whole number'),
 });
 
 export const productFormSchema = z.object({
@@ -51,6 +66,7 @@ export const productFormSchema = z.object({
   howToUse: z.string().max(5000),
   images: z.array(z.string().max(500)).max(10, 'At most 10 images'),
   tiers: z.array(tierSchema).max(10, 'At most 10 tiers'),
+  variants: z.array(variantSchema).max(50, 'At most 50 variants'),
   featured: z.boolean(),
   active: z.boolean(),
 }).superRefine((v, ctx) => {
@@ -58,6 +74,16 @@ export const productFormSchema = z.object({
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['salePrice'], message: 'Must not be higher than retail price' });
   }
   tierErrors(v.tiers).forEach((e) => ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['tiers', e.index, e.field], message: e.message }));
+  const seen = new Set<string>();
+  v.variants.forEach((vr, index) => {
+    const key = vr.name.trim().toLowerCase();
+    if (!key) return;
+    if (seen.has(key)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['variants', index, 'name'], message: 'Duplicate variant name' });
+    } else {
+      seen.add(key);
+    }
+  });
 });
 
 /** Range checks across tiers: max >= min, no overlaps, only the last tier open-ended. */
@@ -80,7 +106,7 @@ export function tierErrors(tiers: TierFormValues[]): Array<{ index: number; fiel
 export function emptyProductForm(): ProductFormValues {
   return {
     name: '', brand: '', categoryId: '', retailPrice: '', salePrice: '', unitsPerBox: '1', moq: '1', stock: '0',
-    description: '', howToUse: '', images: [], tiers: [], featured: false, active: true,
+    description: '', howToUse: '', images: [], tiers: [], variants: [], featured: false, active: true,
   };
 }
 
@@ -100,6 +126,12 @@ export function productToForm(p: Product): ProductFormValues {
     howToUse: p.howToUse ?? '',
     images: p.images ?? [],
     tiers: p.tiers.map((t) => ({ minBoxes: str(t.minBoxes), maxBoxes: str(t.maxBoxes), unitPrice: str(t.unitPrice) })),
+    variants: (p.variants ?? []).map((v) => ({
+      id: v.id,
+      name: v.name,
+      retailPrice: str(v.retailPrice),
+      stock: str(v.stock),
+    })),
     featured: p.featured,
     active: p.active,
   };
@@ -127,6 +159,12 @@ export function inputToForm(p: Partial<ProductInput>, categories: Category[]): P
     howToUse: p.howToUse ?? '',
     images: (p.images ?? []).filter(Boolean),
     tiers: (p.tiers ?? []).map((t) => ({ minBoxes: str(t.minBoxes), maxBoxes: str(t.maxBoxes), unitPrice: str(t.unitPrice) })),
+    variants: (p.variants ?? []).map((v) => ({
+      id: v.id ?? undefined,
+      name: v.name,
+      retailPrice: str(v.retailPrice),
+      stock: str(v.stock),
+    })),
     featured: !!p.featured,
     active: p.active ?? true,
   };
@@ -134,6 +172,15 @@ export function inputToForm(p: Partial<ProductInput>, categories: Category[]): P
 
 export function toProductInput(v: ProductFormValues): ProductInput {
   const num = (s: string) => (s.trim() === '' ? null : Number(s));
+  const variants = v.variants.map((vr) => ({
+    id: vr.id ?? null,
+    name: vr.name.trim(),
+    retailPrice: num(vr.retailPrice),
+    stock: Number(vr.stock) || 0,
+  }));
+  const stock = variants.length > 0
+    ? variants.reduce((sum, vr) => sum + vr.stock, 0)
+    : Number(v.stock);
   return {
     name: v.name.trim(),
     brand: v.brand.trim(),
@@ -142,13 +189,14 @@ export function toProductInput(v: ProductFormValues): ProductInput {
     salePrice: num(v.salePrice),
     unitsPerBox: num(v.unitsPerBox) ?? 1,
     moq: num(v.moq) ?? 1,
-    stock: Number(v.stock),
+    stock,
     description: v.description.trim() || null,
     howToUse: v.howToUse.trim() || null,
     images: v.images,
     tiers: v.tiers
       .map((t) => ({ minBoxes: Number(t.minBoxes), maxBoxes: num(t.maxBoxes), unitPrice: Number(t.unitPrice) }))
       .sort((a, b) => a.minBoxes - b.minBoxes),
+    variants,
     featured: v.featured,
     active: v.active,
   };

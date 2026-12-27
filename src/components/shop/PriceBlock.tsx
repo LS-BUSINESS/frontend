@@ -4,7 +4,7 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useTranslations } from 'next-intl';
-import type { Mode, Product } from '@/lib/api/types';
+import type { Mode, Product, ProductVariant } from '@/lib/api/types';
 import { money } from '@/lib/format';
 
 type Size = 'sm' | 'md' | 'lg';
@@ -20,23 +20,35 @@ const FONT = {
  * Retail: sale price + crossed old price. Wholesale: lowest box price ("from") + per piece.
  * `sm` is for product cards: on phones it drops "N pcs per box" to keep the line short.
  */
-export default function PriceBlock({ product, mode, size = 'md' }: { product: Product; mode: Mode; size?: Size }) {
+export default function PriceBlock({
+  product,
+  mode,
+  size = 'md',
+  variant,
+}: {
+  product: Product;
+  mode: Mode;
+  size?: Size;
+  variant?: ProductVariant | null;
+}) {
   const t = useTranslations('product');
   const big = size === 'lg';
   const f = FONT[size];
 
   if (mode === 'RETAIL') {
-    const onSale = product.salePrice != null && product.salePrice < product.retailPrice;
-    const pct = onSale ? Math.round((1 - product.salePrice! / product.retailPrice) * 100) : 0;
+    const baseRetail = variant?.retailPrice != null ? variant.retailPrice : product.retailPrice;
+    const effPrice = variant ? variant.price : product.price;
+    const onSale = effPrice < baseRetail;
+    const pct = onSale && baseRetail > 0 ? Math.round((1 - effPrice / baseRetail) * 100) : 0;
     return (
       <Stack direction="row" alignItems="baseline" columnGap={1} flexWrap="wrap" useFlexGap>
         <Typography className="mono" fontWeight={750} fontSize={f.price} color={onSale ? 'primary.main' : 'text.primary'}>
-          {money(product.price)}
+          {money(effPrice)}
         </Typography>
         {onSale && (
           <>
             <Typography className="mono" fontSize={f.old} color="text.secondary" sx={{ textDecoration: 'line-through' }}>
-              {money(product.retailPrice)}
+              {money(baseRetail)}
             </Typography>
             {big && (
               <Typography fontSize={13} fontWeight={700} color="success.main">

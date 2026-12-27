@@ -13,7 +13,7 @@ import { useTranslations } from 'next-intl';
 import QuantityPicker from '@/components/shop/QuantityPicker';
 import TierTable from '@/components/shop/TierTable';
 import Panel from '@/components/shop/ui/Panel';
-import type { Product } from '@/lib/api/types';
+import type { Product, ProductVariant } from '@/lib/api/types';
 import { useCart } from '@/store/cart';
 import { useShopInfo } from '@/store/shop';
 import { money } from '@/lib/format';
@@ -21,16 +21,23 @@ import { money } from '@/lib/format';
 const LOW_STOCK = 20;
 
 /** Price per unit for `qty` in the current mode (wholesale uses the matching box tier). */
-function unitPriceFor(product: Product, wholesale: boolean, qty: number) {
-  if (!wholesale) return product.price;
+function unitPriceFor(product: Product, wholesale: boolean, qty: number, variant?: ProductVariant | null) {
+  const retailUnit = variant ? variant.price : product.price;
+  if (!wholesale) return retailUnit;
   const tiers = product.tiers;
   const tier = tiers.find((x) => qty >= x.minBoxes && (x.maxBoxes == null || qty <= x.maxBoxes))
     ?? (tiers.length && qty > tiers[tiers.length - 1].minBoxes ? tiers[tiers.length - 1] : undefined);
-  return tier?.unitPrice ?? tiers[0]?.unitPrice ?? product.price * product.unitsPerBox;
+  return tier?.unitPrice ?? tiers[0]?.unitPrice ?? retailUnit * product.unitsPerBox;
 }
 
 /** Wholesale tiers (highlighting the chosen quantity), quantity, line total and add to cart. */
-export default function PurchasePanel({ product }: { product: Product }) {
+export default function PurchasePanel({
+  product,
+  variant,
+}: {
+  product: Product;
+  variant?: ProductVariant | null;
+}) {
   const t = useTranslations();
   const mode = useCart((s) => s.mode);
   const add = useCart((s) => s.add);
@@ -39,17 +46,19 @@ export default function PurchasePanel({ product }: { product: Product }) {
 
   const buyEnabled = shop.buyEnabled !== false;
   const wholesale = mode === 'WHOLESALE';
+  const hasVariants = (product.variants?.length ?? 0) > 0;
+  const effectiveStock = hasVariants ? (variant?.stock ?? 0) : product.stock;
   const minQty = wholesale ? product.moq : 1;
-  const maxQty = wholesale ? Math.floor(product.stock / product.unitsPerBox) : product.stock;
-  const available = maxQty >= minQty;
+  const maxQty = wholesale ? Math.floor(effectiveStock / product.unitsPerBox) : effectiveStock;
+  const available = (!hasVariants || !!variant) && maxQty >= minQty;
   const [qty, setQty] = useState(minQty);
-  useEffect(() => setQty(minQty), [minQty]);
+  useEffect(() => setQty(minQty), [minQty, variant?.id]);
 
-  const total = unitPriceFor(product, wholesale, qty) * qty;
+  const total = unitPriceFor(product, wholesale, qty, variant) * qty;
   const unitLabel = wholesale ? t('common.box') : t('common.pcs');
 
   const addToCart = () => {
-    add(product, qty);
+    add(product, qty, undefined, variant ?? null);
     enqueueSnackbar(t('common.added'), {
       variant: 'success',
       action: <Button component={Link} href="/cart" size="small" sx={{ color: '#fff' }}>{t('common.viewCart')}</Button>,

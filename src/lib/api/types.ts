@@ -64,6 +64,15 @@ export interface Tier {
   originalUnitPrice?: number | null;
 }
 
+export interface ProductVariant {
+  id: number;
+  name: string;
+  retailPrice: number | null;
+  price: number;
+  stock: number;
+  inStock: boolean;
+}
+
 export interface Product {
   id: number;
   name: string;
@@ -93,6 +102,7 @@ export interface Product {
   featured: boolean;
   active: boolean;
   tiers: Tier[];
+  variants?: ProductVariant[];
   wholesaleFromPrice: number;
   createdAt: string;
   updatedAt: string;
@@ -121,6 +131,7 @@ export interface Banner {
 
 export interface CartItemRequest {
   productId: number;
+  variantId?: number | null;
   qty: number;
 }
 
@@ -132,6 +143,8 @@ export interface PriceError {
 
 export interface PricedLine {
   productId: number;
+  variantId?: number | null;
+  variantName?: string | null;
   name: string;
   brand: string;
   image: string | null;
@@ -385,6 +398,13 @@ export interface TierInput {
   unitPrice: number;
 }
 
+export interface VariantInput {
+  id?: number | null;
+  name: string;
+  retailPrice?: number | null;
+  stock: number;
+}
+
 export interface ProductInput {
   name: string;
   brand: string;
@@ -401,6 +421,7 @@ export interface ProductInput {
   featured?: boolean | null;
   active?: boolean | null;
   tiers?: TierInput[];
+  variants?: VariantInput[];
 }
 
 export interface RowResult {

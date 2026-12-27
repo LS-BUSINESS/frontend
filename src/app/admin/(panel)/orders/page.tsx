@@ -18,6 +18,7 @@ import SearchOutlined from '@mui/icons-material/SearchOutlined';
 import RefreshOutlined from '@mui/icons-material/RefreshOutlined';
 import { DataGrid, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid';
 import { useSnackbar } from 'notistack';
+import { useTranslations } from 'next-intl';
 import StatusChip, { STATUS_COLORS, STATUS_LABELS_EN } from '@/components/common/StatusChip';
 import OrderDetailDrawer from '@/components/admin/OrderDetailDrawer';
 import { adminOrdersApi, type OrderQuery } from '@/lib/api/admin';
@@ -29,6 +30,8 @@ import type { AdminOrderSummary, Mode, OrderStatus, Page } from '@/lib/api/types
 const STATUSES = Object.keys(STATUS_LABELS_EN) as OrderStatus[];
 
 function OrdersView() {
+  const t = useTranslations('admin');
+  const tStatus = useTranslations('status');
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -102,34 +105,34 @@ function OrdersView() {
 
   const columns: GridColDef<AdminOrderSummary>[] = [
     {
-      field: 'orderNumber', headerName: 'Order', width: 150,
+      field: 'orderNumber', headerName: t('orders.colOrder'), width: 150,
       renderCell: (p) => <Typography className="mono" fontWeight={700} fontSize={13.5}>{p.value}</Typography>,
     },
-    { field: 'status', headerName: 'Status', width: 190, renderCell: (p) => <StatusChip status={p.row.status} /> },
+    { field: 'status', headerName: t('orders.colStatus'), width: 190, renderCell: (p) => <StatusChip status={p.row.status} label={tStatus(p.row.status)} /> },
     {
-      field: 'customerName', headerName: 'Customer', flex: 1, minWidth: 170,
+      field: 'customerName', headerName: t('orders.colCustomer'), flex: 1, minWidth: 170,
       renderCell: (p) => (
         <Box sx={{ lineHeight: 1.3, py: 1 }}>
           <Typography fontSize={13.5} fontWeight={600} noWrap>{p.row.customerName}</Typography>
           <Typography fontSize={12} color="text.secondary" noWrap>
-            {p.row.telegramUsername ? `@${p.row.telegramUsername}` : 'no Telegram'}
+            {p.row.telegramUsername ? `@${p.row.telegramUsername}` : t('orders.noTelegram')}
           </Typography>
         </Box>
       ),
     },
-    { field: 'phone', headerName: 'Phone', width: 140, renderCell: (p) => <span className="mono">{p.value}</span> },
-    { field: 'mode', headerName: 'Mode', width: 105, valueFormatter: (v: Mode) => (v === 'WHOLESALE' ? 'Wholesale' : 'Retail') },
-    { field: 'itemCount', headerName: 'Items', width: 75, type: 'number' },
+    { field: 'phone', headerName: t('orders.colPhone'), width: 140, renderCell: (p) => <span className="mono">{p.value}</span> },
+    { field: 'mode', headerName: t('orders.colMode'), width: 105, valueFormatter: (v: Mode) => (v === 'WHOLESALE' ? t('common.wholesale') : t('common.retail')) },
+    { field: 'itemCount', headerName: t('orders.colItems'), width: 75, type: 'number' },
     {
-      field: 'total', headerName: 'Total', width: 115, type: 'number',
+      field: 'total', headerName: t('orders.colTotal'), width: 115, type: 'number',
       renderCell: (p) => <span className="mono" style={{ fontWeight: 700 }}>{money(p.value)}</span>,
     },
     {
-      field: 'hasProof', headerName: 'Proof', width: 80,
-      renderCell: (p) => (p.value ? <Chip size="small" label="Yes" color="success" variant="outlined" /> : <span style={{ color: '#9ca3af' }}>—</span>),
+      field: 'hasProof', headerName: t('orders.colProof'), width: 90,
+      renderCell: (p) => (p.value ? <Chip size="small" label={t('common.yes')} color="success" variant="outlined" /> : <span style={{ color: '#9ca3af' }}>—</span>),
     },
-    { field: 'createdAt', headerName: 'Created', width: 150, valueFormatter: (v: string) => dateTime(v) },
-    { field: 'paidMarkedAt', headerName: 'Marked paid', width: 150, valueFormatter: (v: string | null) => dateTime(v) },
+    { field: 'createdAt', headerName: t('orders.colCreated'), width: 150, valueFormatter: (v: string) => dateTime(v) },
+    { field: 'paidMarkedAt', headerName: t('orders.colMarkedPaid'), width: 150, valueFormatter: (v: string | null) => dateTime(v) },
   ];
 
   const toggleStatus = (s: OrderStatus) =>
@@ -146,7 +149,7 @@ function OrdersView() {
               return (
                 <Chip
                   key={s}
-                  label={STATUS_LABELS_EN[s]}
+                  label={tStatus(s)}
                   onClick={() => toggleStatus(s)}
                   variant={on ? 'filled' : 'outlined'}
                   sx={on ? { bgcolor: STATUS_COLORS[s].bg, color: STATUS_COLORS[s].fg, fontWeight: 700, borderColor: 'transparent' } : undefined}
@@ -155,34 +158,34 @@ function OrdersView() {
             })}
           </Stack>
           <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5}>
-            <TextField size="small" placeholder="Order no., name, phone, @username" value={search} onChange={(e) => setSearch(e.target.value)}
+            <TextField size="small" placeholder={t('orders.searchPlaceholder')} value={search} onChange={(e) => setSearch(e.target.value)}
               sx={{ flex: 1, minWidth: 220 }}
               InputProps={{ startAdornment: <InputAdornment position="start"><SearchOutlined fontSize="small" /></InputAdornment> }} />
             <FormControl size="small" sx={{ minWidth: 130 }}>
-              <InputLabel>Mode</InputLabel>
-              <Select label="Mode" value={mode} onChange={(e) => setMode(e.target.value as Mode | '')}>
-                <MenuItem value="">All</MenuItem>
-                <MenuItem value="RETAIL">Retail</MenuItem>
-                <MenuItem value="WHOLESALE">Wholesale</MenuItem>
+              <InputLabel>{t('orders.mode')}</InputLabel>
+              <Select label={t('orders.mode')} value={mode} onChange={(e) => setMode(e.target.value as Mode | '')}>
+                <MenuItem value="">{t('common.all')}</MenuItem>
+                <MenuItem value="RETAIL">{t('common.retail')}</MenuItem>
+                <MenuItem value="WHOLESALE">{t('common.wholesale')}</MenuItem>
               </Select>
             </FormControl>
-            <TextField size="small" type="date" label="From" value={from} onChange={(e) => setFrom(e.target.value)} InputLabelProps={{ shrink: true }} />
-            <TextField size="small" type="date" label="To" value={to} onChange={(e) => setTo(e.target.value)} InputLabelProps={{ shrink: true }} />
+            <TextField size="small" type="date" label={t('orders.from')} value={from} onChange={(e) => setFrom(e.target.value)} InputLabelProps={{ shrink: true }} />
+            <TextField size="small" type="date" label={t('orders.to')} value={to} onChange={(e) => setTo(e.target.value)} InputLabelProps={{ shrink: true }} />
             <FormControl size="small" sx={{ minWidth: 170 }}>
-              <InputLabel>Sort</InputLabel>
-              <Select label="Sort" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
-                <MenuItem value="newest">Newest first</MenuItem>
-                <MenuItem value="oldest">Oldest first</MenuItem>
-                <MenuItem value="total_desc">Highest total</MenuItem>
-                <MenuItem value="paid_marked">Marked paid (oldest)</MenuItem>
-                <MenuItem value="confirmed_desc">Recently confirmed</MenuItem>
+              <InputLabel>{t('orders.sort')}</InputLabel>
+              <Select label={t('orders.sort')} value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
+                <MenuItem value="newest">{t('orders.sortNewest')}</MenuItem>
+                <MenuItem value="oldest">{t('orders.sortOldest')}</MenuItem>
+                <MenuItem value="total_desc">{t('orders.sortTotalDesc')}</MenuItem>
+                <MenuItem value="paid_marked">{t('orders.sortPaidMarked')}</MenuItem>
+                <MenuItem value="confirmed_desc">{t('orders.sortConfirmedDesc')}</MenuItem>
               </Select>
             </FormControl>
             <Stack direction="row" spacing={1}>
               {hasFilters && (
-                <Button color="inherit" onClick={() => { setStatuses([]); setMode(''); setFrom(''); setTo(''); setSearch(''); }}>Clear</Button>
+                <Button color="inherit" onClick={() => { setStatuses([]); setMode(''); setFrom(''); setTo(''); setSearch(''); }}>{t('common.clear')}</Button>
               )}
-              <Button variant="outlined" color="inherit" startIcon={<RefreshOutlined />} onClick={() => void load()}>Refresh</Button>
+              <Button variant="outlined" color="inherit" startIcon={<RefreshOutlined />} onClick={() => void load()}>{t('common.refresh')}</Button>
             </Stack>
           </Stack>
         </Stack>
@@ -205,7 +208,7 @@ function OrdersView() {
           getRowHeight={() => 56}
           autoHeight
           sx={{ border: 'none', '& .MuiDataGrid-row': { cursor: 'pointer' }, '& .MuiDataGrid-cell': { display: 'flex', alignItems: 'center' } }}
-          localeText={{ noRowsLabel: hasFilters ? 'No orders match these filters' : 'No orders yet' }}
+          localeText={{ noRowsLabel: hasFilters ? t('orders.noMatch') : t('orders.noOrders') }}
         />
       </Card>
 

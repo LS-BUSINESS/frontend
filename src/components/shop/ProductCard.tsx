@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
@@ -88,14 +89,20 @@ function QuickAdd({ label, onAdd }: { label: string; onAdd: () => void }) {
 
 export default function ProductCard({ product }: { product: Product }) {
   const t = useTranslations();
+  const router = useRouter();
   const mode = useCart((s) => s.mode);
   const add = useCart((s) => s.add);
   const buyEnabled = useShopInfo().buyEnabled !== false;
   const { enqueueSnackbar } = useSnackbar();
   const s = productState(product, mode);
   const href = `/products/${product.id}`;
+  const hasVariants = (product.variants?.length ?? 0) > 0;
 
   const quickAdd = () => {
+    if (hasVariants) {
+      router.push(href);
+      return;
+    }
     add(product, s.minQty);
     enqueueSnackbar(t('common.added'), { variant: 'success' });
   };

@@ -21,6 +21,7 @@ import TelegramIcon from '@mui/icons-material/Telegram';
 import PhoneOutlined from '@mui/icons-material/PhoneOutlined';
 import OpenInNewOutlined from '@mui/icons-material/OpenInNewOutlined';
 import ImageOutlined from '@mui/icons-material/ImageOutlined';
+import { useTranslations } from 'next-intl';
 import StatusChip from '@/components/common/StatusChip';
 import OrderActionDialog, { allowedActions, type OrderAction } from '@/components/admin/OrderActionDialog';
 import { adminOrdersApi } from '@/lib/api/admin';
@@ -28,15 +29,16 @@ import { errorMessage } from '@/lib/api/client';
 import { dateTime, money } from '@/lib/format';
 import type { AdminOrderDetail } from '@/lib/api/types';
 
-const ACTION_BUTTON: Record<OrderAction, { label: string; color: 'success' | 'error' | 'primary' | 'inherit'; variant: 'contained' | 'outlined' }> = {
-  confirm: { label: 'Confirm payment', color: 'success', variant: 'contained' },
-  reject: { label: 'Reject', color: 'error', variant: 'outlined' },
-  accept: { label: 'Accept order', color: 'success', variant: 'contained' },
-  complete: { label: 'Mark completed', color: 'primary', variant: 'contained' },
-  cancel: { label: 'Cancel order', color: 'inherit', variant: 'outlined' },
+const ACTION_BUTTON: Record<OrderAction, { color: 'success' | 'error' | 'primary' | 'inherit'; variant: 'contained' | 'outlined' }> = {
+  confirm: { color: 'success', variant: 'contained' },
+  reject: { color: 'error', variant: 'outlined' },
+  accept: { color: 'success', variant: 'contained' },
+  complete: { color: 'primary', variant: 'contained' },
+  cancel: { color: 'inherit', variant: 'outlined' },
 };
 
 function Proof({ orderId }: { orderId: number }) {
+  const t = useTranslations('admin');
   const [url, setUrl] = useState<string | null>(null);
   const [type, setType] = useState('');
   const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
@@ -66,14 +68,14 @@ function Proof({ orderId }: { orderId: number }) {
         <img src={url} alt="Payment screenshot" style={{ width: '100%', borderRadius: 12, border: '1px solid #ececf0' }} />
       </Box>
     ) : (
-      <Button href={url} target="_blank" startIcon={<OpenInNewOutlined />}>Open file</Button>
+      <Button href={url} target="_blank" startIcon={<OpenInNewOutlined />}>{t('orders.openFile')}</Button>
     );
   }
   return (
     <Stack spacing={1}>
       <Button variant="outlined" color="inherit" startIcon={state === 'loading' ? <CircularProgress size={16} /> : <ImageOutlined />}
         onClick={load} disabled={state === 'loading'} sx={{ alignSelf: 'flex-start' }}>
-        Show payment screenshot
+        {t('orders.showScreenshot')}
       </Button>
       {state === 'error' && <Alert severity="warning">{error}</Alert>}
     </Stack>
@@ -85,6 +87,8 @@ export default function OrderDetailDrawer({ orderId, onClose, onChanged }: {
   onClose: () => void;
   onChanged: (o: AdminOrderDetail) => void;
 }) {
+  const t = useTranslations('admin');
+  const tStatus = useTranslations('status');
   const [order, setOrder] = useState<AdminOrderDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [action, setAction] = useState<OrderAction | null>(null);
@@ -115,7 +119,7 @@ export default function OrderDetailDrawer({ orderId, onClose, onChanged }: {
       <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ px: 3, py: 2, borderBottom: '1px solid #ececf0' }}>
         <Box>
           <Typography fontWeight={800} fontSize={18} className="mono">{order?.orderNumber ?? '…'}</Typography>
-          {order && <Typography fontSize={12.5} color="text.secondary">{wholesale ? 'Wholesale' : 'Retail'} · created {dateTime(order.createdAt)}</Typography>}
+          {order && <Typography fontSize={12.5} color="text.secondary">{wholesale ? t('common.wholesale') : t('common.retail')} · {t('orders.created')} {dateTime(order.createdAt)}</Typography>}
         </Box>
         <IconButton onClick={onClose} aria-label="Close"><CloseOutlined /></IconButton>
       </Stack>
@@ -128,7 +132,7 @@ export default function OrderDetailDrawer({ orderId, onClose, onChanged }: {
         {order && (
           <Stack spacing={3}>
             <Stack direction="row" alignItems="center" justifyContent="space-between">
-              <StatusChip status={order.status} size="medium" />
+              <StatusChip status={order.status} label={tStatus(order.status)} size="medium" />
               <Typography className="mono" fontWeight={800} fontSize={24}>{money(order.total)}</Typography>
             </Stack>
 
@@ -145,41 +149,41 @@ export default function OrderDetailDrawer({ orderId, onClose, onChanged }: {
                       disabled={acceptedDone}
                       onClick={() => setAction(a)}
                     >
-                      {acceptedDone ? 'Accepted' : ACTION_BUTTON[a].label}
+                      {acceptedDone ? t('orders.actions.accepted') : t(`orders.actions.${a}`)}
                     </Button>
                   );
                 })}
               </Stack>
             )}
             {order.rejectCount > 0 && (
-              <Alert severity="warning">Payment was rejected {order.rejectCount} time{order.rejectCount > 1 ? 's' : ''}.</Alert>
+              <Alert severity="warning">{t('orders.rejectedBanner', { count: order.rejectCount })}</Alert>
             )}
 
             <Box>
-              <Typography fontWeight={800} sx={{ mb: 1 }}>Customer</Typography>
-              {row('Name', order.customerName)}
-              {row('Phone', (
+              <Typography fontWeight={800} sx={{ mb: 1 }}>{t('orders.customer')}</Typography>
+              {row(t('orders.name'), order.customerName)}
+              {row(t('orders.phone'), (
                 <Stack direction="row" spacing={0.5} alignItems="center" component="a" href={`tel:${order.phone}`}>
                   <PhoneOutlined sx={{ fontSize: 16 }} /><span className="mono">{order.phone}</span>
                 </Stack>
               ))}
-              {row('Telegram', order.telegramUsername ? (
+              {row(t('orders.telegram'), order.telegramUsername ? (
                 <Stack direction="row" spacing={0.5} alignItems="center" component="a" href={`https://t.me/${order.telegramUsername}`} target="_blank" rel="noopener" sx={{ color: '#229ED9' }}>
                   <TelegramIcon sx={{ fontSize: 16 }} /><span>@{order.telegramUsername}</span>
                 </Stack>
-              ) : order.telegramChatId ? 'Linked (no username)' : 'Not linked')}
-              {order.note && row('Note', <span style={{ whiteSpace: 'pre-line' }}>{order.note}</span>)}
+              ) : order.telegramChatId ? t('orders.linkedNoUsername') : t('orders.notLinked'))}
+              {order.note && row(t('orders.note'), <span style={{ whiteSpace: 'pre-line' }}>{order.note}</span>)}
             </Box>
 
             <Box>
-              <Typography fontWeight={800} sx={{ mb: 1 }}>Items ({order.itemCount})</Typography>
+              <Typography fontWeight={800} sx={{ mb: 1 }}>{t('orders.itemsCount', { count: order.itemCount })}</Typography>
               <Table size="small">
                 <TableHead>
                   <TableRow>
-                    <TableCell sx={{ pl: 0 }}>Product</TableCell>
-                    <TableCell align="right">Qty</TableCell>
-                    <TableCell align="right">Price</TableCell>
-                    <TableCell align="right" sx={{ pr: 0 }}>Subtotal</TableCell>
+                    <TableCell sx={{ pl: 0 }}>{t('orders.colProduct')}</TableCell>
+                    <TableCell align="right">{t('orders.colQty')}</TableCell>
+                    <TableCell align="right">{t('orders.colPrice')}</TableCell>
+                    <TableCell align="right" sx={{ pr: 0 }}>{t('orders.colSubtotal')}</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -197,33 +201,33 @@ export default function OrderDetailDrawer({ orderId, onClose, onChanged }: {
                 </TableBody>
               </Table>
               <Box sx={{ mt: 1.5 }}>
-                {row('Subtotal', <span className="mono">{money(order.subtotal)}</span>)}
-                {order.discount > 0 && row('Tier discount', <span className="mono">−{money(order.discount)}</span>)}
-                {row(<b>Total</b>, <b className="mono">{money(order.total)}</b>)}
+                {row(t('orders.subtotal'), <span className="mono">{money(order.subtotal)}</span>)}
+                {order.discount > 0 && row(t('orders.tierDiscount'), <span className="mono">−{money(order.discount)}</span>)}
+                {row(<b>{t('orders.total')}</b>, <b className="mono">{money(order.total)}</b>)}
               </Box>
             </Box>
 
             {order.hasProof && (
               <Box>
-                <Typography fontWeight={800} sx={{ mb: 1 }}>Payment screenshot</Typography>
+                <Typography fontWeight={800} sx={{ mb: 1 }}>{t('orders.paymentScreenshot')}</Typography>
                 <Proof orderId={order.id} />
               </Box>
             )}
 
             <Box>
-              <Typography fontWeight={800} sx={{ mb: 1 }}>Timeline</Typography>
-              {row('Created', dateTime(order.createdAt))}
-              {row('Expires', dateTime(order.expiresAt))}
-              {row('Marked paid', dateTime(order.paidMarkedAt))}
-              {row('Confirmed', order.confirmedAt ? `${dateTime(order.confirmedAt)}${order.confirmedBy ? ` · ${order.confirmedBy}` : ''}` : '—')}
-              {row('Accepted', order.acceptedAt ? `${dateTime(order.acceptedAt)}${order.acceptedBy ? ` · ${order.acceptedBy}` : ''}` : '—')}
-              {row('Completed', dateTime(order.completedAt))}
-              {row('Cancelled', dateTime(order.cancelledAt))}
+              <Typography fontWeight={800} sx={{ mb: 1 }}>{t('orders.timeline')}</Typography>
+              {row(t('orders.created'), dateTime(order.createdAt))}
+              {row(t('orders.expires'), dateTime(order.expiresAt))}
+              {row(t('orders.markedPaid'), dateTime(order.paidMarkedAt))}
+              {row(t('orders.confirmed'), order.confirmedAt ? `${dateTime(order.confirmedAt)}${order.confirmedBy ? ` · ${order.confirmedBy}` : ''}` : '—')}
+              {row(t('orders.accepted'), order.acceptedAt ? `${dateTime(order.acceptedAt)}${order.acceptedBy ? ` · ${order.acceptedBy}` : ''}` : '—')}
+              {row(t('orders.completed'), dateTime(order.completedAt))}
+              {row(t('orders.cancelled'), dateTime(order.cancelledAt))}
             </Box>
 
             <Divider />
             <Button href={order.trackingUrl} target="_blank" rel="noopener" startIcon={<OpenInNewOutlined />} color="inherit" sx={{ alignSelf: 'flex-start' }}>
-              Open customer order page
+              {t('orders.openCustomerPage')}
             </Button>
           </Stack>
         )}

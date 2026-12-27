@@ -170,9 +170,11 @@ export default function CheckoutPage() {
           <OrderSummary quote={quote} loading={loading}>
             <Stack spacing={1} sx={{ mt: 2 }}>
               {(quote?.items ?? []).map((l) => (
-                <Stack key={l.productId} direction="row" justifyContent="space-between" spacing={2}>
+                <Stack key={`${l.productId}:${l.variantId ?? ''}`} direction="row" justifyContent="space-between" spacing={2}>
                   <Box sx={{ minWidth: 0 }}>
-                    <Typography fontSize={13.5} noWrap>{l.name}</Typography>
+                    <Typography fontSize={13.5} noWrap>
+                      {l.name}{l.variantName ? ` (${l.variantName})` : ''}
+                    </Typography>
                     <Typography fontSize={12} color="text.secondary" className="mono">
                       {l.qty} × {money(l.unitPrice)} {l.unit === 'box' ? t('product.perBox') : t('product.perPiece')}
                     </Typography>

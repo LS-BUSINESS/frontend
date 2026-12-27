@@ -30,7 +30,7 @@ import QuantityPicker from '@/components/shop/QuantityPicker';
 import { useCartQuote, usePriceErrorText } from '@/components/shop/useCartQuote';
 import OrderSummary from '@/components/shop/OrderSummary';
 import PageTitle from '@/components/shop/ui/PageTitle';
-import { useCart, useCartHydrated } from '@/store/cart';
+import { cartLineKey, useCart, useCartHydrated } from '@/store/cart';
 import { useShopInfo } from '@/store/shop';
 import ProductGridSkeleton from '@/components/shop/ProductGridSkeleton';
 import type { Mode } from '@/lib/api/types';
@@ -49,7 +49,7 @@ function CartModeSection({ sectionMode }: { sectionMode: Mode }) {
   const [open, setOpen] = useState(false);
 
   const label = sectionMode === 'WHOLESALE' ? t('mode.wholesale') : t('mode.retail');
-  const priced = new Map((quote?.items ?? []).map((l) => [l.productId, l]));
+  const priced = new Map((quote?.items ?? []).map((l) => [cartLineKey(l.productId, l.variantId), l]));
 
   return (
     <Card sx={{ overflow: 'hidden', borderRadius: SHOP.radius.lg, borderColor: SHOP.line }}>
@@ -124,10 +124,12 @@ function CartModeSection({ sectionMode }: { sectionMode: Mode }) {
                   <Box sx={lines.length > 4 ? { maxHeight: 560, overflowY: 'auto', pr: 0.75 } : undefined}>
                     <Stack spacing={1.5}>
                     {lines.map((line) => {
-                      const p = priced.get(line.productId);
+                      const lineKey = cartLineKey(line.productId, line.variantId);
+                      const p = priced.get(lineKey);
+                      const variantLabel = p?.variantName ?? line.variantName;
                       const maxQty = p ? (p.unit === 'box' ? Math.floor(p.stock / Math.max(1, p.unitsPerBox)) : p.stock) : undefined;
                       return (
-                        <Card key={line.productId} variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, boxShadow: 'none', borderRadius: SHOP.radius.md, borderColor: p?.errors.length ? 'warning.main' : SHOP.line }}>
+                        <Card key={lineKey} variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, boxShadow: 'none', borderRadius: SHOP.radius.md, borderColor: p?.errors.length ? 'warning.main' : SHOP.line }}>
                           <Stack direction="row" spacing={2}>
                             <Box component={Link} href={`/products/${line.productId}`} sx={{ width: { xs: 76, sm: 96 }, flexShrink: 0 }}>
                               <ProductImage src={p?.image ?? line.image} alt={line.name} brand={line.brand} radius={2.5} />
@@ -141,9 +143,16 @@ function CartModeSection({ sectionMode }: { sectionMode: Mode }) {
                                   }}>
                                     {p?.name ?? line.name}
                                   </Typography>
+                                  {variantLabel && (
+                                    <Chip
+                                      size="small"
+                                      label={variantLabel}
+                                      sx={{ mt: 0.5, height: 22, fontSize: 11.5, fontWeight: 600, bgcolor: SHOP.tint, color: 'primary.dark' }}
+                                    />
+                                  )}
                                 </Box>
                                 <Tooltip title={t('cart.remove')}>
-                                  <IconButton size="small" onClick={() => remove(line.productId, sectionMode)} aria-label={t('cart.remove')}>
+                                  <IconButton size="small" onClick={() => remove(line.productId, sectionMode, line.variantId)} aria-label={t('cart.remove')}>
                                     <DeleteOutlineOutlined fontSize="small" />
                                   </IconButton>
                                 </Tooltip>
@@ -172,7 +181,7 @@ function CartModeSection({ sectionMode }: { sectionMode: Mode }) {
                                 <QuantityPicker
                                   size="small"
                                   value={line.qty}
-                                  onChange={(v) => setQty(line.productId, v, sectionMode)}
+                                  onChange={(v) => setQty(line.productId, v, sectionMode, line.variantId)}
                                   min={1}
                                   max={maxQty && maxQty > 0 ? Math.max(maxQty, line.qty) : undefined}
                                 />
@@ -191,12 +200,12 @@ function CartModeSection({ sectionMode }: { sectionMode: Mode }) {
                                   <ErrorOutlineOutlined sx={{ fontSize: 16 }} />
                                   <Typography fontSize={13} fontWeight={600}>{errText(e)}</Typography>
                                   {e.code === 'BELOW_MOQ' && typeof e.params?.moq === 'number' && (
-                                    <Button size="small" onClick={() => setQty(line.productId, e.params!.moq as number, sectionMode)} sx={{ ml: 'auto' }}>
+                                    <Button size="small" onClick={() => setQty(line.productId, e.params!.moq as number, sectionMode, line.variantId)} sx={{ ml: 'auto' }}>
                                       {e.params.moq} {t('common.box')}
                                     </Button>
                                   )}
                                   {(e.code === 'NOT_FOUND' || e.code === 'UNAVAILABLE') && (
-                                    <Button size="small" color="inherit" onClick={() => remove(line.productId, sectionMode)} sx={{ ml: 'auto' }}>
+                                    <Button size="small" color="inherit" onClick={() => remove(line.productId, sectionMode, line.variantId)} sx={{ ml: 'auto' }}>
                                       {t('cart.remove')}
                                     </Button>
                                   )}
