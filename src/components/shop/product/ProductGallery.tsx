@@ -65,7 +65,11 @@ export default function ProductGallery({ product }: { product: Product }) {
               flexShrink: 0,
               maxHeight: { md: 520 },
               overflowY: { md: 'auto' },
+              overflowX: { xs: 'auto', md: 'hidden' },
               p: '3px',
+              scrollbarWidth: 'none',
+              msOverflowStyle: 'none',
+              '&::-webkit-scrollbar': { display: 'none' },
             }}
           >
             {images.map((src, i) => (
@@ -297,7 +301,14 @@ export default function ProductGallery({ product }: { product: Product }) {
             direction="row"
             spacing={1}
             justifyContent="center"
-            sx={{ pb: 2, px: 2, overflowX: 'auto' }}
+            sx={{
+              pb: 2,
+              px: 2,
+              overflowX: 'auto',
+              scrollbarWidth: 'none',
+              msOverflowStyle: 'none',
+              '&::-webkit-scrollbar': { display: 'none' },
+            }}
           >
             {images.map((src, i) => (
               <ButtonBase

@@ -107,7 +107,12 @@
     "notFound": "Product not found",
     "stockLeft": "{n} left",
     "lineTotal": "Total",
-    "minQtyHint": "Minimum order {n, plural, one {# box} other {# boxes}}"
+    "minQtyHint": "Minimum order {n, plural, one {# box} other {# boxes}}",
+    "variant": "Option",
+    "variantSize": "Size",
+    "variantOut": "Out",
+    "optionsBadge": "{n} options",
+    "chooseOption": "Choose option"
   },
   "cart": {
     "title": "Shopping cart",
@@ -130,7 +135,8 @@
     "err_INVALID_QTY": "Invalid quantity",
     "err_NOT_FOUND": "A product in your cart no longer exists",
     "err_MIN_ORDER_NOT_MET": "Wholesale orders need at least {minimum} (short by {shortBy})",
-    "err_EMPTY_CART": "Your cart is empty"
+    "err_EMPTY_CART": "Your cart is empty",
+    "err_VARIANT_REQUIRED": "Please select an option"
   },
   "checkout": {
     "title": "Your details",
@@ -281,11 +287,23 @@
       "checkFields": "Please check the highlighted fields"
     },
     "dashboard": {
-      "revenue": "Revenue",
+      "overview": "Overview",
+      "salesFor": "Sales and orders for",
+      "export": "Export",
+      "csvHint": "Plain text, any tool",
+      "excelHint": ".xlsx workbook",
+      "revenue": "Revenue (paid)",
+      "paidOrdersSub": "{count} paid orders",
       "orders": "Orders",
+      "cancelledSub": "{count} cancelled",
       "awaiting": "Awaiting confirmation",
       "conversion": "Conversion",
-      "averageOrder": "Avg. order",
+      "conversionSub": "paid ÷ all orders",
+      "averageOrder": "Average order",
+      "pendingSub": "{count} pending now",
+      "abandoned": "Abandoned",
+      "abandonedSub": "{value} not paid",
+      "unavailable": "Unavailable",
       "exportCsv": "Export CSV",
       "exportExcel": "Export Excel"
     },
@@ -396,8 +414,11 @@
       "images": "Images",
       "variants": "Variants (colors / sizes)",
       "variantsHint": "Optional: add colors, shades, or sizes (e.g. \"06 FigFig\", \"50ml\"). Leave price empty to use the base retail price.",
-      "variantName": "Variant name *",
-      "variantNamePlaceholder": "e.g. 06 FigFig or 50ml",
+      "variantName": "Color / Variant *",
+      "variantNamePlaceholder": "e.g. Black, Pink",
+      "variantSize": "Size (optional)",
+      "variantSizePlaceholder": "e.g. 100ml, 150ml",
+      "addSize": "Add size",
       "priceOverride": "Price override",
       "sameAsBase": "Same as base",
       "basePrice": "Base price",
@@ -407,7 +428,28 @@
       "description": "Description",
       "howToUse": "How to use",
       "visibleInShop": "Visible in shop",
-      "featuredOnHome": "Featured on home page"
+      "featuredOnHome": "Featured on home page",
+      "searchPlaceholder": "Search name or brand",
+      "allCategories": "All categories",
+      "visibility": "Visibility",
+      "visible": "Visible",
+      "hidden": "Hidden",
+      "bulkAdd": "Bulk add",
+      "colProduct": "Product",
+      "colCategory": "Category",
+      "colPrice": "Price",
+      "colWholesale": "Wholesale",
+      "colStock": "Stock",
+      "colVisible": "Visible",
+      "fromPrice": "from {price}",
+      "perBoxMoq": "{units}/box · MOQ {moq}",
+      "stockPcs": "{count} pcs",
+      "noProducts": "No products found",
+      "hiddenToast": "Hidden: {name}",
+      "visibleToast": "Visible: {name}",
+      "deletedToast": "Deleted: {name}",
+      "deleteTitle": "Delete product?",
+      "deleteText": "“{name}” will be removed from the shop. Past orders keep their item names. To keep it but stop selling, hide it instead."
     }
   }
 }

@@ -14,17 +14,13 @@ import DescriptionOutlined from '@mui/icons-material/DescriptionOutlined';
 import GridOnOutlined from '@mui/icons-material/GridOnOutlined';
 import KeyboardArrowDown from '@mui/icons-material/KeyboardArrowDown';
 import { useSnackbar } from 'notistack';
+import { useTranslations } from 'next-intl';
 import DateRangeFilter, { type DateRange } from '@/components/admin/DateRangeFilter';
 import PageHeader, { Em } from '@/components/admin/PageHeader';
 import { adminStatsApi } from '@/lib/api/admin';
 import { errorMessage, saveBlob } from '@/lib/api/client';
 
 type ExportFormat = 'csv' | 'xlsx';
-
-const FORMATS: Array<{ format: ExportFormat; label: string; hint: string; icon: JSX.Element }> = [
-  { format: 'csv', label: 'CSV', hint: 'Plain text, any tool', icon: <DescriptionOutlined fontSize="small" /> },
-  { format: 'xlsx', label: 'Excel', hint: '.xlsx workbook', icon: <GridOnOutlined fontSize="small" /> },
-];
 
 function periodLabel({ from, to }: DateRange) {
   const a = dayjs(from);
@@ -34,9 +30,15 @@ function periodLabel({ from, to }: DateRange) {
 }
 
 function ExportMenu({ range }: { range: DateRange }) {
+  const t = useTranslations('admin');
   const { enqueueSnackbar } = useSnackbar();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const formats: Array<{ format: ExportFormat; label: string; hint: string; icon: JSX.Element }> = [
+    { format: 'csv', label: 'CSV', hint: t('dashboard.csvHint'), icon: <DescriptionOutlined fontSize="small" /> },
+    { format: 'xlsx', label: 'Excel', hint: t('dashboard.excelHint'), icon: <GridOnOutlined fontSize="small" /> },
+  ];
 
   const run = async (format: ExportFormat) => {
     setAnchor(null);
@@ -62,7 +64,7 @@ function ExportMenu({ range }: { range: DateRange }) {
         endIcon={<KeyboardArrowDown />}
         sx={{ bgcolor: '#fff', height: 40 }}
       >
-        Export
+        {t('dashboard.export')}
       </Button>
       <Menu
         anchorEl={anchor}
@@ -72,7 +74,7 @@ function ExportMenu({ range }: { range: DateRange }) {
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         slotProps={{ paper: { sx: { mt: 0.75, minWidth: 210 } } }}
       >
-        {FORMATS.map((f) => (
+        {formats.map((f) => (
           <MenuItem key={f.format} onClick={() => void run(f.format)}>
             <ListItemIcon>{f.icon}</ListItemIcon>
             <ListItemText primary={f.label} secondary={f.hint} primaryTypographyProps={{ fontWeight: 600, fontSize: 14 }} secondaryTypographyProps={{ fontSize: 12 }} />
@@ -85,10 +87,11 @@ function ExportMenu({ range }: { range: DateRange }) {
 
 /** Page title with the active period, the range filter and export. */
 export default function DashboardHeader({ range, onRangeChange }: { range: DateRange; onRangeChange: (r: DateRange) => void }) {
+  const t = useTranslations('admin');
   return (
     <PageHeader
-      title="Overview"
-      description={<>Sales and orders for <Em>{periodLabel(range)}</Em></>}
+      title={t('dashboard.overview')}
+      description={<>{t('dashboard.salesFor')} <Em>{periodLabel(range)}</Em></>}
       actions={(
         <>
           <DateRangeFilter value={range} onChange={onRangeChange} />

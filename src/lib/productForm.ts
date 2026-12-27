@@ -15,6 +15,7 @@ export interface TierFormValues {
 export interface VariantFormValues {
   id?: number;
   name: string;
+  size: string;
   retailPrice: string;
   stock: string;
 }
@@ -49,6 +50,7 @@ const tierSchema = z.object({
 const variantSchema = z.object({
   id: z.number().optional(),
   name: z.string().trim().min(1, 'Required').max(120),
+  size: z.string().trim().max(60),
   retailPrice: z.string().trim().refine((v) => v === '' || money.test(v), 'Price like 12.50 or empty'),
   stock: z.string().trim().regex(int, 'Whole number'),
 });
@@ -76,10 +78,11 @@ export const productFormSchema = z.object({
   tierErrors(v.tiers).forEach((e) => ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['tiers', e.index, e.field], message: e.message }));
   const seen = new Set<string>();
   v.variants.forEach((vr, index) => {
-    const key = vr.name.trim().toLowerCase();
-    if (!key) return;
+    const n = vr.name.trim().toLowerCase();
+    if (!n) return;
+    const key = `${n}|${vr.size.trim().toLowerCase()}`;
     if (seen.has(key)) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['variants', index, 'name'], message: 'Duplicate variant name' });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['variants', index, vr.size.trim() ? 'size' : 'name'], message: 'Duplicate variant' });
     } else {
       seen.add(key);
     }
@@ -129,6 +132,7 @@ export function productToForm(p: Product): ProductFormValues {
     variants: (p.variants ?? []).map((v) => ({
       id: v.id,
       name: v.name,
+      size: v.size ?? '',
       retailPrice: str(v.retailPrice),
       stock: str(v.stock),
     })),
@@ -162,6 +166,7 @@ export function inputToForm(p: Partial<ProductInput>, categories: Category[]): P
     variants: (p.variants ?? []).map((v) => ({
       id: v.id ?? undefined,
       name: v.name,
+      size: v.size ?? '',
       retailPrice: str(v.retailPrice),
       stock: str(v.stock),
     })),
@@ -172,12 +177,34 @@ export function inputToForm(p: Partial<ProductInput>, categories: Category[]): P
 
 export function toProductInput(v: ProductFormValues): ProductInput {
   const num = (s: string) => (s.trim() === '' ? null : Number(s));
-  const variants = v.variants.map((vr) => ({
-    id: vr.id ?? null,
-    name: vr.name.trim(),
-    retailPrice: num(vr.retailPrice),
-    stock: Number(vr.stock) || 0,
-  }));
+  // Expand comma-separated sizes (e.g. "100ml, 150ml") into individual variant rows
+  const variants: Array<{ id: number | null; name: string; size: string | null; retailPrice: number | null; stock: number }> = [];
+  const seen = new Set<string>();
+  for (const vr of v.variants) {
+    const name = vr.name.trim();
+    const retailPrice = num(vr.retailPrice);
+    const stock = Number(vr.stock) || 0;
+    const parts = vr.size
+      .split(/[,،]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (parts.length <= 1) {
+      const size = parts[0] ?? null;
+      const key = `${name.toLowerCase()}|${(size ?? '').toLowerCase()}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        variants.push({ id: vr.id ?? null, name, size, retailPrice, stock });
+      }
+    } else {
+      parts.forEach((size, idx) => {
+        const key = `${name.toLowerCase()}|${size.toLowerCase()}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          variants.push({ id: idx === 0 ? (vr.id ?? null) : null, name, size, retailPrice, stock });
+        }
+      });
+    }
+  }
   const stock = variants.length > 0
     ? variants.reduce((sum, vr) => sum + vr.stock, 0)
     : Number(v.stock);

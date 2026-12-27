@@ -151,11 +151,14 @@ export default function ProductCard({ product }: { product: Product }) {
           )}
           {s.wholesale && product.wholesalePromoEvent && <Badge tone="dark">{product.wholesalePromoEvent}</Badge>}
           {s.wholesale && <Badge tone="dark">{t('product.moqBadge', { n: product.moq })}</Badge>}
+          {hasVariants && <Badge tone="dark">{t('product.optionsBadge', { n: product.variants!.length })}</Badge>}
         </Stack>
 
         {!s.available && <CornerSash tone="dark" label={t('common.outOfStock')} />}
 
-        {s.available && buyEnabled && <QuickAdd label={t('common.addToCart')} onAdd={quickAdd} />}
+        {s.available && buyEnabled && (
+          <QuickAdd label={hasVariants ? t('product.chooseOption') : t('common.addToCart')} onAdd={quickAdd} />
+        )}
       </Box>
 
       <Stack spacing={{ xs: 0.25, sm: 0.5 }} sx={{ p: { xs: 1.25, sm: 1.5, md: 2 }, flex: 1 }}>

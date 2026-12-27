@@ -107,7 +107,12 @@
     "notFound": "រកមិនឃើញផលិតផលនេះ",
     "stockLeft": "នៅសល់ {n}",
     "lineTotal": "សរុប",
-    "minQtyHint": "ការបញ្ជាទិញអប្បបរមា {n} ប្រអប់"
+    "minQtyHint": "ការបញ្ជាទិញអប្បបរមា {n} ប្រអប់",
+    "variant": "ជម្រើស",
+    "variantSize": "ទំហំ",
+    "variantOut": "អស់ស្តុក",
+    "optionsBadge": "{n} ជម្រើស",
+    "chooseOption": "ជ្រើសរើសជម្រើស"
   },
   "cart": {
     "title": "កន្ត្រកទំនិញ",
@@ -130,7 +135,8 @@
     "err_INVALID_QTY": "ចំនួនមិនត្រឹមត្រូវ",
     "err_NOT_FOUND": "ផលិតផលមួយក្នុងកន្ត្រកលែងមានហើយ",
     "err_MIN_ORDER_NOT_MET": "ការបញ្ជាទិញលក់ដុំត្រូវមានយ៉ាងតិច {minimum} (ខ្វះ {shortBy})",
-    "err_EMPTY_CART": "កន្ត្រកទទេ"
+    "err_EMPTY_CART": "កន្ត្រកទទេ",
+    "err_VARIANT_REQUIRED": "សូមជ្រើសរើសជម្រើសផលិតផល"
   },
   "checkout": {
     "title": "ព័ត៌មានការបញ្ជាទិញ",
@@ -281,11 +287,23 @@
       "checkFields": "សូមពិនិត្យព័ត៌មានដែលបានសម្គាល់"
     },
     "dashboard": {
-      "revenue": "ចំណូល",
+      "overview": "ទិដ្ឋភាពទូទៅ",
+      "salesFor": "ការលក់ និងការបញ្ជាទិញសម្រាប់",
+      "export": "នាំចេញ",
+      "csvHint": "អត្ថបទធម្មតា ប្រើបានគ្រប់កម្មវិធី",
+      "excelHint": "ឯកសារ Excel (.xlsx)",
+      "revenue": "ចំណូល (បានបង់ប្រាក់)",
+      "paidOrdersSub": "{count} ការបញ្ជាបានបង់ប្រាក់",
       "orders": "ការបញ្ជាទិញ",
+      "cancelledSub": "{count} បានលុបចោល",
       "awaiting": "រង់ចាំការបញ្ជាក់",
       "conversion": "អត្រាជោគជ័យ",
+      "conversionSub": "បានបង់ ÷ សរុប",
       "averageOrder": "មធ្យមក្នុងមួយការបញ្ជា",
+      "pendingSub": "{count} កំពុងរង់ចាំ",
+      "abandoned": "ផុតកំណត់",
+      "abandonedSub": "{value} មិនបានបង់",
+      "unavailable": "មិនអាចផ្ទុកបាន",
       "exportCsv": "នាំចេញ CSV",
       "exportExcel": "នាំចេញ Excel"
     },
@@ -396,8 +414,11 @@
       "images": "រូបភាព",
       "variants": "ជម្រើសផលិតផល (ពណ៌ / ទំហំ)",
       "variantsHint": "ស្រេចចិត្ត៖ បន្ថែមពណ៌ ឬទំហំ (ឧ. \"06 FigFig\", \"50ml\")។ ទុកតម្លៃទទេដើម្បីប្រើតម្លៃដើម។",
-      "variantName": "ឈ្មោះជម្រើស *",
-      "variantNamePlaceholder": "ឧ. 06 FigFig ឬ 50ml",
+      "variantName": "ពណ៌ / ជម្រើស *",
+      "variantNamePlaceholder": "ឧ. Black, Pink",
+      "variantSize": "ទំហំ (ស្រេចចិត្ត)",
+      "variantSizePlaceholder": "ឧ. 100ml, 150ml",
+      "addSize": "បន្ថែមទំហំ",
       "priceOverride": "តម្លៃពិសេស",
       "sameAsBase": "ដូចតម្លៃដើម",
       "basePrice": "តម្លៃដើម",
@@ -407,7 +428,28 @@
       "description": "ការពិពណ៌នា",
       "howToUse": "វិធីប្រើប្រាស់",
       "visibleInShop": "បង្ហាញក្នុងហាង",
-      "featuredOnHome": "បង្ហាញលើទំព័រដើម"
+      "featuredOnHome": "បង្ហាញលើទំព័រដើម",
+      "searchPlaceholder": "ស្វែងរកឈ្មោះ ឬម៉ាក",
+      "allCategories": "ប្រភេទទាំងអស់",
+      "visibility": "ការបង្ហាញ",
+      "visible": "បង្ហាញ",
+      "hidden": "លាក់",
+      "bulkAdd": "បន្ថែមច្រើន",
+      "colProduct": "ផលិតផល",
+      "colCategory": "ប្រភេទ",
+      "colPrice": "តម្លៃ",
+      "colWholesale": "លក់ដុំ",
+      "colStock": "ស្តុក",
+      "colVisible": "បង្ហាញ",
+      "fromPrice": "ចាប់ពី {price}",
+      "perBoxMoq": "{units}/ប្រអប់ · MOQ {moq}",
+      "stockPcs": "{count} ដុំ",
+      "noProducts": "រកមិនឃើញផលិតផលទេ",
+      "hiddenToast": "បានលាក់៖ {name}",
+      "visibleToast": "បានបង្ហាញ៖ {name}",
+      "deletedToast": "បានលុប៖ {name}",
+      "deleteTitle": "លុបផលិតផល?",
+      "deleteText": "«{name}» នឹងត្រូវដកចេញពីហាង។ ការបញ្ជាទិញចាស់ៗនឹងរក្សាឈ្មោះទំនិញដដែល។ ប្រសិនបើចង់ឈប់លក់បណ្តោះអាសន្ន សូមជ្រើសរើសលាក់វិញ។"
     }
   }
 }

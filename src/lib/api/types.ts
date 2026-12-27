@@ -67,6 +67,7 @@ export interface Tier {
 export interface ProductVariant {
   id: number;
   name: string;
+  size?: string | null;
   retailPrice: number | null;
   price: number;
   stock: number;
@@ -401,6 +402,7 @@ export interface TierInput {
 export interface VariantInput {
   id?: number | null;
   name: string;
+  size?: string | null;
   retailPrice?: number | null;
   stock: number;
 }

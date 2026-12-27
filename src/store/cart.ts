@@ -32,7 +32,7 @@ interface CartState {
     product: Pick<Product, 'id' | 'name' | 'brand' | 'images'>,
     qty: number,
     mode?: Mode,
-    variant?: Pick<ProductVariant, 'id' | 'name'> | null,
+    variant?: Pick<ProductVariant, 'id' | 'name' | 'size'> | null,
   ) => void;
   setQty: (productId: number, qty: number, mode?: Mode, variantId?: number | null) => void;
   remove: (productId: number, mode?: Mode, variantId?: number | null) => void;
@@ -56,7 +56,7 @@ export const useCart = create<CartState>()(
           lines.push({
             productId: product.id,
             variantId: vid,
-            variantName: variant?.name ?? null,
+            variantName: variant ? (variant.size ? `${variant.name} · ${variant.size}` : variant.name) : null,
             qty,
             name: product.name,
             brand: product.brand,

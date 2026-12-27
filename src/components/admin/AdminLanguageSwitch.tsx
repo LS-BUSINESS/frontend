@@ -37,10 +37,13 @@ export default function AdminLanguageSwitch() {
           borderColor: '#e2e2e8',
           color: 'text.secondary',
         },
-        '& .Mui-selected': {
+        '& .MuiToggleButton-root.Mui-selected': {
           bgcolor: '#fff1ea !important',
-          color: 'primary.dark !important',
+          color: '#c2410c !important',
           borderColor: 'rgba(255, 109, 51, 0.45) !important',
+          '&:hover': {
+            bgcolor: '#ffe3d4 !important',
+          },
         },
       }}
     >

@@ -87,6 +87,21 @@ export default function ProductDetailPage() {
   const selectedVariant: ProductVariant | null =
     variants.find((v) => v.id === selectedVariantId) ?? variants[0] ?? null;
 
+  const hasSizes = variants.some((v) => !!(v.size && v.size.trim()));
+  const uniqueNames = Array.from(new Set(variants.map((v) => v.name)));
+  const selectedName = selectedVariant?.name ?? uniqueNames[0] ?? '';
+  const sizesForName = variants.filter((v) => v.name === selectedName);
+
+  const selectByName = (name: string) => {
+    const group = variants.filter((v) => v.name === name);
+    if (!group.length) return;
+    const sameSize = selectedVariant?.size
+      ? group.find((v) => v.size === selectedVariant.size && v.stock > 0) ?? group.find((v) => v.size === selectedVariant.size)
+      : undefined;
+    const pick = sameSize ?? group.find((v) => v.stock > 0) ?? group[0];
+    setSelectedVariantId(pick.id);
+  };
+
   if (product === null) {
     return (
       <Container maxWidth="lg">
@@ -107,7 +122,121 @@ export default function ProductDetailPage() {
       {product === undefined ? <DetailSkeleton /> : (
         <Grid container spacing={{ xs: 3, md: 6 }}>
           <Grid size={{ xs: 12, md: 6 }}>
-            <Box sx={{ position: { md: 'sticky' }, top: 170 }}><ProductGallery product={product} /></Box>
+            <Stack spacing={2.5} sx={{ position: { md: 'sticky' }, top: 170 }}>
+              <ProductGallery product={product} />
+
+              {variants.length > 0 && (
+                <Panel>
+                  {hasSizes ? (
+                    <Stack spacing={1.75}>
+                      <Box>
+                        <Typography fontSize={13} fontWeight={700} color="text.secondary" sx={{ mb: 1 }}>
+                          {t('product.variant')}:{' '}
+                          <Box component="span" sx={{ color: SHOP.ink }}>{selectedName}</Box>
+                        </Typography>
+                        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                          {uniqueNames.map((name) => {
+                            const group = variants.filter((v) => v.name === name);
+                            const active = selectedName === name;
+                            const allOut = group.every((v) => v.stock <= 0);
+                            return (
+                              <Chip
+                                key={name}
+                                clickable
+                                onClick={() => selectByName(name)}
+                                label={allOut ? `${name} (${t('product.variantOut')})` : name}
+                                variant={active ? 'filled' : 'outlined'}
+                                sx={{
+                                  borderRadius: SHOP.radius.sm,
+                                  fontWeight: active ? 700 : 500,
+                                  opacity: allOut && !active ? 0.55 : 1,
+                                  ...(active
+                                    ? { bgcolor: 'primary.main', color: '#fff', borderColor: 'primary.main', '&:hover': { bgcolor: 'primary.dark' } }
+                                    : { bgcolor: '#fff', borderColor: SHOP.line, color: SHOP.ink }),
+                                }}
+                              />
+                            );
+                          })}
+                        </Stack>
+                      </Box>
+
+                      {sizesForName.some((v) => v.size && v.size.trim()) && (
+                        <Box>
+                          <Typography fontSize={13} fontWeight={700} color="text.secondary" sx={{ mb: 1 }}>
+                            {t('product.variantSize')}:{' '}
+                            <Box component="span" sx={{ color: SHOP.ink }}>{selectedVariant?.size || '—'}</Box>
+                          </Typography>
+                          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                            {sizesForName.map((v) => {
+                              const active = selectedVariant?.id === v.id;
+                              const out = v.stock <= 0;
+                              const showPrice = !wholesale && v.retailPrice != null && v.price !== product.price;
+                              const baseLabel = v.size?.trim() || v.name;
+                              return (
+                                <Chip
+                                  key={v.id}
+                                  clickable
+                                  onClick={() => setSelectedVariantId(v.id)}
+                                  label={
+                                    showPrice
+                                      ? `${baseLabel} · ${money(v.price)}${out ? ` (${t('product.variantOut')})` : ''}`
+                                      : `${baseLabel}${out ? ` (${t('product.variantOut')})` : ''}`
+                                  }
+                                  variant={active ? 'filled' : 'outlined'}
+                                  sx={{
+                                    borderRadius: SHOP.radius.sm,
+                                    fontWeight: active ? 700 : 500,
+                                    opacity: out && !active ? 0.55 : 1,
+                                    ...(active
+                                      ? { bgcolor: 'primary.main', color: '#fff', borderColor: 'primary.main', '&:hover': { bgcolor: 'primary.dark' } }
+                                      : { bgcolor: '#fff', borderColor: SHOP.line, color: SHOP.ink }),
+                                  }}
+                                />
+                              );
+                            })}
+                          </Stack>
+                        </Box>
+                      )}
+                    </Stack>
+                  ) : (
+                    <Box>
+                      <Typography fontSize={13} fontWeight={700} color="text.secondary" sx={{ mb: 1 }}>
+                        {t('product.variant')}:{' '}
+                        <Box component="span" sx={{ color: SHOP.ink }}>{selectedVariant?.name}</Box>
+                      </Typography>
+                      <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                        {variants.map((v) => {
+                          const active = selectedVariant?.id === v.id;
+                          const out = v.stock <= 0;
+                          const showPrice = !wholesale && v.retailPrice != null && v.price !== product.price;
+                          return (
+                            <Chip
+                              key={v.id}
+                              clickable
+                              onClick={() => setSelectedVariantId(v.id)}
+                              label={
+                                showPrice
+                                  ? `${v.name} · ${money(v.price)}${out ? ` (${t('product.variantOut')})` : ''}`
+                                  : `${v.name}${out ? ` (${t('product.variantOut')})` : ''}`
+                              }
+                              variant={active ? 'filled' : 'outlined'}
+                              sx={{
+                                borderRadius: SHOP.radius.sm,
+                                fontWeight: active ? 700 : 500,
+                                opacity: out && !active ? 0.55 : 1,
+                                ...(active
+                                  ? { bgcolor: 'primary.main', color: '#fff', borderColor: 'primary.main', '&:hover': { bgcolor: 'primary.dark' } }
+                                  : { bgcolor: '#fff', borderColor: SHOP.line, color: SHOP.ink }),
+                              }}
+                            />
+                          );
+                        })}
+                      </Stack>
+                    </Box>
+                  )}
+                </Panel>
+              )}
+            </Stack>
           </Grid>
 
           <Grid size={{ xs: 12, md: 6 }}>
@@ -127,43 +256,6 @@ export default function ProductDetailPage() {
               </Box>
 
               <PriceBlock product={product} mode={mode} size="lg" variant={selectedVariant} />
-
-              {variants.length > 0 && (
-                <Box>
-                  <Typography fontSize={13} fontWeight={700} color="text.secondary" sx={{ mb: 1 }}>
-                    Option / Variant:{' '}
-                    <Box component="span" sx={{ color: SHOP.ink }}>{selectedVariant?.name}</Box>
-                  </Typography>
-                  <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                    {variants.map((v) => {
-                      const active = selectedVariant?.id === v.id;
-                      const out = v.stock <= 0;
-                      const showPrice = !wholesale && v.retailPrice != null && v.price !== product.price;
-                      return (
-                        <Chip
-                          key={v.id}
-                          clickable
-                          onClick={() => setSelectedVariantId(v.id)}
-                          label={
-                            showPrice
-                              ? `${v.name} · ${money(v.price)}${out ? ' (Out)' : ''}`
-                              : `${v.name}${out ? ' (Out)' : ''}`
-                          }
-                          variant={active ? 'filled' : 'outlined'}
-                          sx={{
-                            borderRadius: SHOP.radius.sm,
-                            fontWeight: active ? 700 : 500,
-                            opacity: out && !active ? 0.55 : 1,
-                            ...(active
-                              ? { bgcolor: 'primary.main', color: '#fff', borderColor: 'primary.main', '&:hover': { bgcolor: 'primary.dark' } }
-                              : { bgcolor: '#fff', borderColor: SHOP.line, color: SHOP.ink }),
-                          }}
-                        />
-                      );
-                    })}
-                  </Stack>
-                </Box>
-              )}
 
               <Box><ModeToggle /></Box>
               <PurchasePanel product={product} variant={selectedVariant} />

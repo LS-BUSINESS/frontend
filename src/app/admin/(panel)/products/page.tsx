@@ -25,6 +25,7 @@ import SearchOutlined from '@mui/icons-material/SearchOutlined';
 import StarOutlined from '@mui/icons-material/StarOutlined';
 import { DataGrid, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid';
 import { useSnackbar } from 'notistack';
+import { useTranslations } from 'next-intl';
 import ProductFormDialog from '@/components/admin/ProductFormDialog';
 import ConfirmDialog from '@/components/common/ConfirmDialog';
 import ProductImage from '@/components/shop/ProductImage';
@@ -35,6 +36,7 @@ import { money } from '@/lib/format';
 import type { Category, Page, Product } from '@/lib/api/types';
 
 export default function AdminProductsPage() {
+  const t = useTranslations('admin');
   const { enqueueSnackbar } = useSnackbar();
   const [categories, setCategories] = useState<Category[]>([]);
   const [search, setSearch] = useState('');
@@ -86,7 +88,7 @@ export default function AdminProductsPage() {
     replace({ ...p, active: !p.active });
     try {
       replace(await adminProductsApi.setActive(p.id, !p.active));
-      enqueueSnackbar(p.active ? `Hidden: ${p.name}` : `Visible: ${p.name}`, { variant: 'success' });
+      enqueueSnackbar(p.active ? t('products.hiddenToast', { name: p.name }) : t('products.visibleToast', { name: p.name }), { variant: 'success' });
     } catch (err) {
       replace(p);
       enqueueSnackbar(errorMessage(err), { variant: 'error' });
@@ -98,7 +100,7 @@ export default function AdminProductsPage() {
     setBusyDelete(true);
     try {
       await adminProductsApi.remove(deleting.id);
-      enqueueSnackbar(`Deleted: ${deleting.name}`, { variant: 'success' });
+      enqueueSnackbar(t('products.deletedToast', { name: deleting.name }), { variant: 'success' });
       setDeleting(null);
       void load();
     } catch (err) {
@@ -110,7 +112,7 @@ export default function AdminProductsPage() {
 
   const columns: GridColDef<Product>[] = [
     {
-      field: 'name', headerName: 'Product', flex: 1, minWidth: 260,
+      field: 'name', headerName: t('products.colProduct'), flex: 1, minWidth: 260,
       renderCell: (p) => (
         <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0, py: 1 }}>
           <Box sx={{ width: 44, flexShrink: 0 }}><ProductImage src={p.row.images[0]} alt={p.row.name} brand={p.row.brand} radius={1.5} /></Box>
@@ -124,9 +126,9 @@ export default function AdminProductsPage() {
         </Stack>
       ),
     },
-    { field: 'categoryName', headerName: 'Category', width: 140, valueFormatter: (v: string | null) => v ?? '—' },
+    { field: 'categoryName', headerName: t('products.colCategory'), width: 140, valueFormatter: (v: string | null) => v ?? '—' },
     {
-      field: 'retailPrice', headerName: 'Price', width: 120, type: 'number',
+      field: 'retailPrice', headerName: t('products.colPrice'), width: 120, type: 'number',
       renderCell: (p) => (
         <Box sx={{ textAlign: 'right', lineHeight: 1.3 }} className="mono">
           <div style={{ fontWeight: 700 }}>{money(p.row.price)}</div>
@@ -135,31 +137,31 @@ export default function AdminProductsPage() {
       ),
     },
     {
-      field: 'tiers', headerName: 'Wholesale', width: 130,
+      field: 'tiers', headerName: t('products.colWholesale'), width: 140,
       renderCell: (p) => (
         <Box sx={{ lineHeight: 1.3 }}>
-          <Typography fontSize={13} className="mono">from {money(p.row.wholesaleFromPrice)}</Typography>
-          <Typography fontSize={11.5} color="text.secondary">{p.row.unitsPerBox}/box · MOQ {p.row.moq}</Typography>
+          <Typography fontSize={13} className="mono">{t('products.fromPrice', { price: money(p.row.wholesaleFromPrice) })}</Typography>
+          <Typography fontSize={11.5} color="text.secondary">{t('products.perBoxMoq', { units: p.row.unitsPerBox, moq: p.row.moq })}</Typography>
         </Box>
       ),
     },
     {
-      field: 'stock', headerName: 'Stock', width: 100, type: 'number',
+      field: 'stock', headerName: t('products.colStock'), width: 105, type: 'number',
       renderCell: (p) => (
-        <Chip size="small" label={`${p.value} pcs`} variant="outlined"
+        <Chip size="small" label={t('products.stockPcs', { count: p.value })} variant="outlined"
           color={p.row.stock === 0 ? 'error' : p.row.stock < 20 ? 'warning' : 'default'} />
       ),
     },
     {
-      field: 'active', headerName: 'Visible', width: 90,
-      renderCell: (p) => <Switch size="small" checked={p.row.active} onChange={() => void toggleActive(p.row)} onClick={(e) => e.stopPropagation()} inputProps={{ 'aria-label': 'Visible in shop' }} />,
+      field: 'active', headerName: t('products.colVisible'), width: 90,
+      renderCell: (p) => <Switch size="small" checked={p.row.active} onChange={() => void toggleActive(p.row)} onClick={(e) => e.stopPropagation()} inputProps={{ 'aria-label': t('products.visibleInShop') }} />,
     },
     {
       field: 'actions', headerName: '', width: 100, sortable: false, align: 'right',
       renderCell: (p) => (
         <Stack direction="row">
-          <Tooltip title="Edit"><IconButton size="small" onClick={() => setEditing(p.row)}><EditOutlined fontSize="small" /></IconButton></Tooltip>
-          <Tooltip title="Delete"><IconButton size="small" onClick={() => setDeleting(p.row)}><DeleteOutlineOutlined fontSize="small" /></IconButton></Tooltip>
+          <Tooltip title={t('common.edit')}><IconButton size="small" onClick={() => setEditing(p.row)}><EditOutlined fontSize="small" /></IconButton></Tooltip>
+          <Tooltip title={t('common.delete')}><IconButton size="small" onClick={() => setDeleting(p.row)}><DeleteOutlineOutlined fontSize="small" /></IconButton></Tooltip>
         </Stack>
       ),
     },
@@ -169,28 +171,28 @@ export default function AdminProductsPage() {
     <Stack spacing={2}>
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} justifyContent="space-between">
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ flex: 1 }}>
-          <TextField size="small" placeholder="Search name or brand" value={search} onChange={(e) => setSearch(e.target.value)}
+          <TextField size="small" placeholder={t('products.searchPlaceholder')} value={search} onChange={(e) => setSearch(e.target.value)}
             sx={{ minWidth: 240, bgcolor: '#fff' }}
             InputProps={{ startAdornment: <InputAdornment position="start"><SearchOutlined fontSize="small" /></InputAdornment> }} />
           <FormControl size="small" sx={{ minWidth: 170, bgcolor: '#fff' }}>
-            <InputLabel>Category</InputLabel>
-            <Select label="Category" value={categoryId} onChange={(e) => setCategoryId(e.target.value as number | '')}>
-              <MenuItem value="">All categories</MenuItem>
+            <InputLabel>{t('products.category')}</InputLabel>
+            <Select label={t('products.category')} value={categoryId} onChange={(e) => setCategoryId(e.target.value as number | '')}>
+              <MenuItem value="">{t('products.allCategories')}</MenuItem>
               {categories.map((c) => <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>)}
             </Select>
           </FormControl>
           <FormControl size="small" sx={{ minWidth: 140, bgcolor: '#fff' }}>
-            <InputLabel>Visibility</InputLabel>
-            <Select label="Visibility" value={active} onChange={(e) => setActive(e.target.value as typeof active)}>
-              <MenuItem value="">All</MenuItem>
-              <MenuItem value="true">Visible</MenuItem>
-              <MenuItem value="false">Hidden</MenuItem>
+            <InputLabel>{t('products.visibility')}</InputLabel>
+            <Select label={t('products.visibility')} value={active} onChange={(e) => setActive(e.target.value as typeof active)}>
+              <MenuItem value="">{t('common.all')}</MenuItem>
+              <MenuItem value="true">{t('products.visible')}</MenuItem>
+              <MenuItem value="false">{t('products.hidden')}</MenuItem>
             </Select>
           </FormControl>
         </Stack>
         <Stack direction="row" spacing={1}>
-          <Button component={Link} href="/admin/products/new" variant="outlined" color="inherit" startIcon={<PlaylistAddOutlined />} sx={{ bgcolor: '#fff' }}>Bulk add</Button>
-          <Button variant="contained" startIcon={<AddOutlined />} onClick={() => setEditing(null)}>New product</Button>
+          <Button component={Link} href="/admin/products/new" variant="outlined" color="inherit" startIcon={<PlaylistAddOutlined />} sx={{ bgcolor: '#fff' }}>{t('products.bulkAdd')}</Button>
+          <Button variant="contained" startIcon={<AddOutlined />} onClick={() => setEditing(null)}>{t('products.newProduct')}</Button>
         </Stack>
       </Stack>
 
@@ -211,7 +213,7 @@ export default function AdminProductsPage() {
           getRowHeight={() => 64}
           autoHeight
           sx={{ border: 'none', '& .MuiDataGrid-cell': { display: 'flex', alignItems: 'center' } }}
-          localeText={{ noRowsLabel: 'No products found' }}
+          localeText={{ noRowsLabel: t('products.noProducts') }}
         />
       </Card>
 
@@ -224,9 +226,10 @@ export default function AdminProductsPage() {
       />
       <ConfirmDialog
         open={!!deleting}
-        title="Delete product?"
-        text={deleting ? `“${deleting.name}” will be removed from the shop. Past orders keep their item names. To keep it but stop selling, hide it instead.` : ''}
-        confirmLabel="Delete"
+        title={t('products.deleteTitle')}
+        text={deleting ? t('products.deleteText', { name: deleting.name }) : ''}
+        confirmLabel={t('common.delete')}
+        cancelLabel={t('common.cancel')}
         danger
         busy={busyDelete}
         onConfirm={remove}
