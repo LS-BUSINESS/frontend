@@ -134,11 +134,21 @@ export default function OrderDetailDrawer({ orderId, onClose, onChanged }: {
 
             {allowedActions(order.status).length > 0 && (
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                {allowedActions(order.status).map((a) => (
-                  <Button key={a} size="small" color={ACTION_BUTTON[a].color} variant={ACTION_BUTTON[a].variant} onClick={() => setAction(a)}>
-                    {ACTION_BUTTON[a].label}
-                  </Button>
-                ))}
+                {allowedActions(order.status).map((a) => {
+                  const acceptedDone = a === 'accept' && Boolean(order.acceptedAt);
+                  return (
+                    <Button
+                      key={a}
+                      size="small"
+                      color={ACTION_BUTTON[a].color}
+                      variant={ACTION_BUTTON[a].variant}
+                      disabled={acceptedDone}
+                      onClick={() => setAction(a)}
+                    >
+                      {acceptedDone ? 'Accepted' : ACTION_BUTTON[a].label}
+                    </Button>
+                  );
+                })}
               </Stack>
             )}
             {order.rejectCount > 0 && (
@@ -206,6 +216,7 @@ export default function OrderDetailDrawer({ orderId, onClose, onChanged }: {
               {row('Expires', dateTime(order.expiresAt))}
               {row('Marked paid', dateTime(order.paidMarkedAt))}
               {row('Confirmed', order.confirmedAt ? `${dateTime(order.confirmedAt)}${order.confirmedBy ? ` · ${order.confirmedBy}` : ''}` : '—')}
+              {row('Accepted', order.acceptedAt ? `${dateTime(order.acceptedAt)}${order.acceptedBy ? ` · ${order.acceptedBy}` : ''}` : '—')}
               {row('Completed', dateTime(order.completedAt))}
               {row('Cancelled', dateTime(order.cancelledAt))}
             </Box>

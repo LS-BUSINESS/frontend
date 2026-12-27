@@ -325,6 +325,8 @@ export interface AdminOrderDetail extends AdminOrderSummary {
   items: OrderItem[];
   subtotal: number;
   discount: number;
+  acceptedAt?: string | null;
+  acceptedBy?: string | null;
   cancelledAt: string | null;
   completedAt: string | null;
   trackingUrl: string;
