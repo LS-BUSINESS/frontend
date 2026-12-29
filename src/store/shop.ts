@@ -10,6 +10,7 @@ const fallback: ShopInfo = {
   siteUrl: SITE_URL,
   currency: 'USD',
   uiTemplate: 'none',
+  uiIntro: 'floral',
   sideBannersEnabled: true,
   sideBannerLeftUrl: null,
   sideBannerRightUrl: null,

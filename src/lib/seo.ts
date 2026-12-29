@@ -1,5 +1,5 @@
 import { headers } from 'next/headers';
-import type { Category, Page, Product } from './api/types';
+import type { Category, Page, Product, ShopInfo } from './api/types';
 
 const FALLBACK_PUBLIC_URL = 'https://lsbeauty.shop';
 
@@ -82,4 +82,9 @@ export async function fetchSeoHomeData(): Promise<SeoHomeData> {
     total: newestPage?.totalElements ?? pool.length,
     pool,
   };
+}
+
+/** Shop info for the first paint (which intro to play, name and logo). Short cache, so admin changes show quickly. */
+export async function fetchShopInfo(): Promise<ShopInfo | null> {
+  return fetchJson<ShopInfo>('/api/shop', 10);
 }

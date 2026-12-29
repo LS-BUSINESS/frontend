@@ -2,15 +2,18 @@ import { Suspense } from 'react';
 import Box from '@mui/material/Box';
 import Header from '@/components/shop/Header';
 import Footer from '@/components/shop/Footer';
-import ShopIntro from '@/components/shop/ShopIntro';
+import IntroPlayer from '@/components/intros/IntroPlayer';
 import SidePosterBanners from '@/components/shop/SidePosterBanners';
 import { TemplateBackdrop, TemplateBottomScene } from '@/components/templates/TemplateSlots';
+import { DEFAULT_SHOP_NAME } from '@/lib/config';
+import { fetchShopInfo } from '@/lib/seo';
 import { SHOP } from '@/theme/shop';
 
-export default function ShopLayout({ children }: { children: React.ReactNode }) {
+export default async function ShopLayout({ children }: { children: React.ReactNode }) {
+  const shop = await fetchShopInfo();
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: SHOP.canvas, position: 'relative' }}>
-      <ShopIntro />
+      <IntroPlayer id={shop?.uiIntro ?? 'floral'} shopName={shop?.shopName ?? DEFAULT_SHOP_NAME} logoUrl={shop?.logoUrl || '/ls.png'} />
       <TemplateBackdrop />
       <Suspense fallback={<Box sx={{ height: { xs: 144, md: 150 }, bgcolor: '#fff', borderBottom: `1px solid ${SHOP.line}` }} />}>
         <Header />

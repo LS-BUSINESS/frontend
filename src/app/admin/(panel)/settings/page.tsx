@@ -14,6 +14,7 @@ import { PasswordCard, PinCard } from '@/components/admin/settings/SecurityCards
 import ShopProfileCard from '@/components/admin/settings/ShopProfileCard';
 import SideBannersCard from '@/components/admin/settings/SideBannersCard';
 import TelegramCard from '@/components/admin/settings/TelegramCard';
+import IntroCard from '@/components/admin/settings/IntroCard';
 import UiTemplateCard from '@/components/admin/settings/UiTemplateCard';
 import { useSettings } from '@/components/admin/settings/useSettings';
 import { useAdminAuth } from '@/lib/adminSession';
@@ -49,6 +50,10 @@ export default function SettingsPage() {
 
         <Grid size={12}>
           {data ? <UiTemplateCard data={data} onChange={setData} /> : <CardSkeleton height={220} />}
+        </Grid>
+
+        <Grid size={12}>
+          {data ? <IntroCard data={data} onChange={setData} /> : <CardSkeleton height={420} />}
         </Grid>
 
         <Grid size={12}>

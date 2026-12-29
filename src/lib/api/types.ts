@@ -43,6 +43,7 @@ export interface ShopInfo {
   paymentLink?: string;
   logoUrl?: string;
   uiTemplate?: string;
+  uiIntro?: string;
   sideBannersEnabled?: boolean;
   sideBannerLeftUrl?: string | null;
   sideBannerRightUrl?: string | null;

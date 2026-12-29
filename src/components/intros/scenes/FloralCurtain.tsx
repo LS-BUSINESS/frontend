@@ -1,20 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { useTranslations } from 'next-intl';
-import LogoMark from './LogoMark';
-import { RealisticBlossom3D, RealisticRose3D, RosePetal3D } from './IntroFloral3D';
+import { RealisticBlossom3D, RealisticRose3D, RosePetal3D } from '@/components/shop/IntroFloral3D';
 import { SHOP } from '@/theme/shop';
+import { Logo } from '../shared';
+import { HOLD_MS, REVEAL_MS, type IntroSceneProps } from '../types';
 
 const LOGO_BRONZE = '#84634a';
 const LOGO_BRONZE_LIGHT = '#b69374';
 const LOGO_BRONZE_DARK = '#644834';
-
-const HOLD_MS = 1350;
-const REVEAL_MS = 650;
 
 interface OrbitBubble {
   angleDeg: number;
@@ -82,74 +78,10 @@ const BUBBLE_GRADIENTS: Record<OrbitBubble['tone'], string> = {
   pearl: 'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.98) 0%, rgba(249,243,238,0.90) 65%, rgba(221,203,187,0.58) 100%)',
 };
 
-/**
- * 2-second storefront grand-opening intro aligned around the shop logo with rising skincare bubbles
- * and a split-curtain radial bloom reveal.
- */
-export default function ShopIntro() {
-  const t = useTranslations('intro');
-  const [phase, setPhase] = useState<'hold' | 'opening' | 'done'>('hold');
-  const timersRef = useRef<{ hold?: number; reveal?: number }>({});
-
-  const triggerOpen = useCallback(() => {
-    setPhase((prev) => (prev === 'hold' ? 'opening' : prev));
-    if (timersRef.current.hold) {
-      window.clearTimeout(timersRef.current.hold);
-    }
-    if (timersRef.current.reveal) {
-      window.clearTimeout(timersRef.current.reveal);
-    }
-    timersRef.current.reveal = window.setTimeout(() => {
-      setPhase('done');
-    }, REVEAL_MS);
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const timers = timersRef.current;
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      const quickTimer = window.setTimeout(() => setPhase('done'), 120);
-      return () => window.clearTimeout(quickTimer);
-    }
-
-    timers.hold = window.setTimeout(() => {
-      setPhase('opening');
-      timers.reveal = window.setTimeout(() => {
-        setPhase('done');
-      }, REVEAL_MS);
-    }, HOLD_MS);
-
-    return () => {
-      if (timers.hold) window.clearTimeout(timers.hold);
-      if (timers.reveal) window.clearTimeout(timers.reveal);
-    };
-  }, []);
-
-  if (phase === 'done') {
-    return null;
-  }
-
-  const isOpening = phase === 'opening';
-
+/** Curtain of roses around the logo that parts to both sides. */
+export default function FloralCurtain({ open, shopName, logoUrl, greeting }: IntroSceneProps) {
   return (
-    <Box
-      role="status"
-      aria-live="polite"
-      aria-label="LS BEAUTY SHOP"
-      onClick={triggerOpen}
-      sx={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 1500,
-        overflow: 'hidden',
-        cursor: isOpening ? 'default' : 'pointer',
-        pointerEvents: isOpening ? 'none' : 'auto',
-        userSelect: 'none',
-        // CSS fail-safe ensures the overlay always clears by 2.4s even if hydration stalls
-        animation: `introSafetyExit ${HOLD_MS + REVEAL_MS + 400}ms ease-out forwards`,
-      }}
-    >
+    <>
       {/* Left grand-opening curtain panel with 3D corner botanical bouquet */}
       <Box
         sx={{
@@ -159,9 +91,9 @@ export default function ShopIntro() {
           left: 0,
           width: '50.2%',
           background: 'linear-gradient(155deg, #fdfaf7 0%, #f7ede4 55%, #eddcc9 100%)',
-          borderRight: isOpening ? '1px solid rgba(132, 99, 74, 0.22)' : 'none',
-          boxShadow: isOpening ? '18px 0 50px rgba(100, 72, 52, 0.14)' : 'none',
-          transform: isOpening ? 'translate3d(-104%, 0, 0)' : 'translate3d(0, 0, 0)',
+          borderRight: open ? '1px solid rgba(132, 99, 74, 0.22)' : 'none',
+          boxShadow: open ? '18px 0 50px rgba(100, 72, 52, 0.14)' : 'none',
+          transform: open ? 'translate3d(-104%, 0, 0)' : 'translate3d(0, 0, 0)',
           transition: `transform ${REVEAL_MS}ms cubic-bezier(0.77, 0, 0.175, 1)`,
           willChange: 'transform',
         }}
@@ -219,9 +151,9 @@ export default function ShopIntro() {
           right: 0,
           width: '50.2%',
           background: 'linear-gradient(205deg, #fdfaf7 0%, #f7ede4 55%, #eddcc9 100%)',
-          borderLeft: isOpening ? '1px solid rgba(132, 99, 74, 0.22)' : 'none',
-          boxShadow: isOpening ? '-18px 0 50px rgba(100, 72, 52, 0.14)' : 'none',
-          transform: isOpening ? 'translate3d(104%, 0, 0)' : 'translate3d(0, 0, 0)',
+          borderLeft: open ? '1px solid rgba(132, 99, 74, 0.22)' : 'none',
+          boxShadow: open ? '-18px 0 50px rgba(100, 72, 52, 0.14)' : 'none',
+          transform: open ? 'translate3d(104%, 0, 0)' : 'translate3d(0, 0, 0)',
           transition: `transform ${REVEAL_MS}ms cubic-bezier(0.77, 0, 0.175, 1)`,
           willChange: 'transform',
         }}
@@ -288,8 +220,8 @@ export default function ShopIntro() {
             borderRadius: '50%',
             background:
               'radial-gradient(circle, rgba(132,99,74,0.20) 0%, rgba(182,147,116,0.14) 42%, rgba(253,250,247,0) 72%)',
-            transform: isOpening ? 'scale(2.8)' : 'scale(1)',
-            opacity: isOpening ? 0 : 1,
+            transform: open ? 'scale(2.8)' : 'scale(1)',
+            opacity: open ? 0 : 1,
             transition: `transform ${REVEAL_MS}ms cubic-bezier(0.22, 1, 0.36, 1), opacity ${Math.round(REVEAL_MS * 0.8)}ms ease-out`,
           }}
         />
@@ -302,7 +234,7 @@ export default function ShopIntro() {
           position: 'absolute',
           inset: 0,
           pointerEvents: 'none',
-          opacity: isOpening ? 0 : 1,
+          opacity: open ? 0 : 1,
           transition: 'opacity 320ms ease-out',
         }}
       >
@@ -356,8 +288,8 @@ export default function ShopIntro() {
           justifyContent: 'center',
           px: 3,
           textAlign: 'center',
-          transform: isOpening ? 'scale(1.06)' : 'scale(1)',
-          opacity: isOpening ? 0 : 1,
+          transform: open ? 'scale(1.06)' : 'scale(1)',
+          opacity: open ? 0 : 1,
           transition: `transform ${Math.round(REVEAL_MS * 0.75)}ms cubic-bezier(0.22, 1, 0.36, 1), opacity ${Math.round(REVEAL_MS * 0.55)}ms ease-out`,
         }}
       >
@@ -371,7 +303,7 @@ export default function ShopIntro() {
             placeItems: 'center',
           }}
         >
-          {/* Expanding pulse rings aligned with the center of LogoMark */}
+          {/* Expanding pulse rings aligned with the center of the logo */}
           <Box
             aria-hidden
             sx={{
@@ -437,7 +369,7 @@ export default function ShopIntro() {
             })}
           </Box>
 
-          {/* Shop LogoMark centered cleanly inside a soft glass frame */}
+          {/* Shop logo centered cleanly inside a soft glass frame */}
           <Box
             sx={{
               position: 'relative',
@@ -451,7 +383,7 @@ export default function ShopIntro() {
               animation: 'introLogoEnter 620ms cubic-bezier(0.22, 1, 0.36, 1) both',
             }}
           >
-            <LogoMark size={86} />
+            <Logo src={logoUrl} size={86} />
             <Box
               aria-hidden
               sx={{
@@ -512,7 +444,7 @@ export default function ShopIntro() {
             component="p"
             fontWeight={800}
             fontSize={{ xs: 24, sm: 30 }}
-            letterSpacing="0.12em"
+            letterSpacing="0.04em"
             lineHeight={1.2}
             sx={{
               color: LOGO_BRONZE,
@@ -521,7 +453,7 @@ export default function ShopIntro() {
               WebkitTextFillColor: 'transparent',
             }}
           >
-            LS BEAUTY SHOP
+            {shopName}
           </Typography>
 
           <Typography
@@ -530,7 +462,7 @@ export default function ShopIntro() {
             lineHeight={1.55}
             sx={{ maxWidth: 400 }}
           >
-            {t('greeting')}
+            {greeting}
           </Typography>
 
           {/* Smooth reveal progress bar */}
@@ -558,6 +490,6 @@ export default function ShopIntro() {
           </Box>
         </Stack>
       </Box>
-    </Box>
+    </>
   );
 }
