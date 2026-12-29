@@ -66,6 +66,10 @@ const theme = createTheme({
         notchedOutline: { borderColor: '#e4e4e9' },
       },
     },
+    MuiInputLabel: {
+      // Khmer vowels and subscripts are taller than the label's line box; only cut long labels sideways.
+      styleOverrides: { root: { overflow: 'clip visible' } },
+    },
     MuiChip: {
       styleOverrides: { root: { fontWeight: 600, borderRadius: 8 } },
     },

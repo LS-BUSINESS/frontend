@@ -14,6 +14,9 @@ import type { VariantFormValues } from '@/lib/productForm';
 
 type VariantFieldErrors = Array<Partial<Record<keyof VariantFormValues, { message?: string }>> | undefined>;
 
+/** White on the input itself, so it follows the rounded border and leaves the label and helper text clear. */
+const WHITE_FIELD = { '& .MuiOutlinedInput-root': { bgcolor: '#fff' } };
+
 interface VariantGroup {
   name: string;
   indices: number[];
@@ -106,7 +109,7 @@ export default function VariantsEditor({
                       onChange={(e) => renameGroup(group.indices, e.target.value)}
                       error={!!firstErr?.name}
                       helperText={firstErr?.name?.message}
-                      sx={{ flex: 1, bgcolor: '#fff' }}
+                      sx={{ flex: 1, ...WHITE_FIELD }}
                     />
                     <IconButton
                       size="small"
@@ -120,7 +123,7 @@ export default function VariantsEditor({
                   </Stack>
 
                   {/* Nested size rows under this variant */}
-                  <Stack spacing={1} sx={{ pl: { sm: 1.5 }, borderLeft: { sm: '2px solid #ffe3d4' } }}>
+                  <Stack spacing={1.75} sx={{ pl: { sm: 1.5 }, borderLeft: { sm: '2px solid #ffe3d4' } }}>
                     {group.indices.map((rowIdx) => {
                       const row = value[rowIdx];
                       const err = errors?.[rowIdx];
@@ -139,19 +142,19 @@ export default function VariantsEditor({
                             onChange={(e) => updateRow(rowIdx, { size: e.target.value })}
                             error={!!err?.size}
                             helperText={err?.size?.message}
-                            sx={{ flex: 1.2, bgcolor: '#fff' }}
+                            sx={{ flex: 1.2, ...WHITE_FIELD }}
                           />
                           <TextField
                             size="small"
                             label={t('products.priceOverride')}
-                            placeholder={basePrice && basePrice > 0 ? `$${basePrice.toFixed(2)}` : t('products.basePrice')}
+                            placeholder={basePrice && basePrice > 0 ? basePrice.toFixed(2) : t('products.basePrice')}
                             value={row.retailPrice}
                             onChange={(e) => updateRow(rowIdx, { retailPrice: e.target.value })}
                             error={!!err?.retailPrice}
                             helperText={err?.retailPrice?.message ?? (row.retailPrice.trim() === '' ? t('products.sameAsBase') : undefined)}
                             InputProps={{ startAdornment: <InputAdornment position="start">$</InputAdornment> }}
                             inputProps={{ inputMode: 'decimal' }}
-                            sx={{ flex: 1, minWidth: 130, bgcolor: '#fff' }}
+                            sx={{ flex: 1, minWidth: 130, ...WHITE_FIELD }}
                           />
                           <TextField
                             size="small"
@@ -161,7 +164,7 @@ export default function VariantsEditor({
                             error={!!err?.stock}
                             helperText={err?.stock?.message}
                             inputProps={{ inputMode: 'numeric' }}
-                            sx={{ width: { xs: '100%', sm: 115 }, bgcolor: '#fff' }}
+                            sx={{ width: { xs: '100%', sm: 115 }, ...WHITE_FIELD }}
                           />
                           {group.indices.length > 1 && (
                             <IconButton

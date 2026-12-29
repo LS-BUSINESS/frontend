@@ -68,7 +68,7 @@ function ProductsView() {
               {t('filters')}
             </Button>
             <TextField select size="small" value={query.sort} onChange={(e) => update({ sort: e.target.value })}
-              label={t('sort')} sx={{ minWidth: 200, bgcolor: '#fff', '& .MuiOutlinedInput-root': { borderRadius: SHOP.radius.pill } }}>
+              label={t('sort')} sx={{ minWidth: 200, '& .MuiOutlinedInput-root': { borderRadius: SHOP.radius.pill, bgcolor: '#fff' } }}>
               {SORTS.map((s) => <MenuItem key={s} value={s}>{t(SORT_LABEL[s])}</MenuItem>)}
             </TextField>
           </>

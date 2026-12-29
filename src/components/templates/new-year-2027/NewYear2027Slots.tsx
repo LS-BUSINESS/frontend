@@ -208,7 +208,6 @@ function FireworksCanvas() {
 /**
  * Ambient New Year 2027 storefront backdrop:
  * - Live animated fireworks canvas behind the storefront
- * - Clean non-overlapping hanging 2027 gold ornaments on top-left & top-right
  * - Falling gold/violet confetti across the viewport
  */
 export function NewYearStorefrontBackdrop() {
@@ -230,81 +229,6 @@ export function NewYearStorefrontBackdrop() {
 
       {/* Animated fireworks behind the storefront */}
       <FireworksCanvas />
-
-      {/* Clean hanging 2027 gold ornaments at top-left and top-right (non-overlapping) */}
-      <Box
-        aria-hidden
-        sx={{
-          display: { xs: 'none', xl: 'block' },
-          position: 'fixed',
-          top: 112,
-          left: 16,
-          pointerEvents: 'none',
-          zIndex: 2,
-        }}
-      >
-        <svg width="150" height="170" viewBox="0 0 150 170" fill="none">
-          <defs>
-            <linearGradient id="nyHangGoldL" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FFF5CC" />
-              <stop offset="50%" stopColor="#F5C451" />
-              <stop offset="100%" stopColor="#C48315" />
-            </linearGradient>
-          </defs>
-          <g style={{ animation: 'ornamentSway 6s ease-in-out infinite', transformOrigin: '36px 0px' }}>
-            <line x1="36" y1="0" x2="36" y2="96" stroke="#D99B26" strokeWidth="1.5" />
-            <circle cx="36" cy="118" r="22" fill="#0B1033" stroke="#F5C451" strokeWidth="2.2" />
-            <text x="36" y="123" textAnchor="middle" fill="url(#nyHangGoldL)" fontFamily="Georgia, serif" fontWeight="800" fontSize="13">
-              2027
-            </text>
-          </g>
-          <g style={{ animation: 'ornamentSway 5.1s ease-in-out infinite', transformOrigin: '86px 0px' }}>
-            <line x1="86" y1="0" x2="86" y2="62" stroke="#D99B26" strokeWidth="1.3" />
-            <path d="M86 54l4 11 11 4-11 4-4 11-4-11-11-4 11-4 4-11z" fill="url(#nyHangGoldL)" />
-          </g>
-          <g style={{ animation: 'ornamentSway 6.6s ease-in-out infinite', transformOrigin: '126px 0px' }}>
-            <line x1="126" y1="0" x2="126" y2="42" stroke="#7C3AED" strokeWidth="1.2" opacity="0.65" />
-            <circle cx="126" cy="50" r="8" fill="#2A1458" stroke="#F5C451" strokeWidth="1.6" />
-          </g>
-        </svg>
-      </Box>
-
-      <Box
-        aria-hidden
-        sx={{
-          display: { xs: 'none', xl: 'block' },
-          position: 'fixed',
-          top: 112,
-          right: 16,
-          pointerEvents: 'none',
-          zIndex: 2,
-        }}
-      >
-        <svg width="150" height="170" viewBox="0 0 150 170" fill="none">
-          <defs>
-            <linearGradient id="nyHangGoldR" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FFF5CC" />
-              <stop offset="50%" stopColor="#F5C451" />
-              <stop offset="100%" stopColor="#C48315" />
-            </linearGradient>
-          </defs>
-          <g style={{ animation: 'ornamentSway 5.8s ease-in-out infinite', transformOrigin: '114px 0px' }}>
-            <line x1="114" y1="0" x2="114" y2="96" stroke="#D99B26" strokeWidth="1.5" />
-            <circle cx="114" cy="118" r="22" fill="#0B1033" stroke="#F5C451" strokeWidth="2.2" />
-            <text x="114" y="123" textAnchor="middle" fill="url(#nyHangGoldR)" fontFamily="Georgia, serif" fontWeight="800" fontSize="13">
-              2027
-            </text>
-          </g>
-          <g style={{ animation: 'ornamentSway 4.9s ease-in-out infinite', transformOrigin: '64px 0px' }}>
-            <line x1="64" y1="0" x2="64" y2="62" stroke="#D99B26" strokeWidth="1.3" />
-            <path d="M64 54l4 11 11 4-11 4-4 11-4-11-11-4 11-4 4-11z" fill="url(#nyHangGoldR)" />
-          </g>
-          <g style={{ animation: 'ornamentSway 6.3s ease-in-out infinite', transformOrigin: '24px 0px' }}>
-            <line x1="24" y1="0" x2="24" y2="42" stroke="#7C3AED" strokeWidth="1.2" opacity="0.65" />
-            <circle cx="24" cy="50" r="8" fill="#2A1458" stroke="#F5C451" strokeWidth="1.6" />
-          </g>
-        </svg>
-      </Box>
 
       {/* Falling gold & violet confetti */}
       <Box

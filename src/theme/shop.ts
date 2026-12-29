@@ -10,6 +10,8 @@ export const SHOP = {
   line: '#efe8e2',
   ink: '#191a1f',
   muted: '#6f6a66',
+  /** "NEW" labels; HOT and discounts use the orange primary colour. */
+  fresh: '#1f7a5c',
   radius: { xs: '6px', sm: '10px', md: '16px', lg: '24px', pill: '999px' },
   shadow: {
     soft: '0 1px 2px rgba(60,40,20,.04), 0 6px 20px rgba(60,40,20,.06)',

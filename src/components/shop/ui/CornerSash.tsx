@@ -14,6 +14,7 @@ const SIZES = {
 
 const TONES = {
   hot: { bg: 'primary.main', fg: '#fff' },
+  new: { bg: SHOP.fresh, fg: '#fff' },
   dark: { bg: SHOP.ink, fg: '#fff' },
 } as const;
 

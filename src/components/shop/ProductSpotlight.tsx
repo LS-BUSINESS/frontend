@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Skeleton from '@mui/material/Skeleton';
@@ -14,18 +15,15 @@ import PriceBlock from './PriceBlock';
 import ProductImage from './ProductImage';
 import CornerSash from './ui/CornerSash';
 import { productState } from './ProductCard';
-import { shopApi } from '@/lib/api/public';
+import { fetchHot } from './highlights';
 import type { Mode, Product } from '@/lib/api/types';
 import { useCart } from '@/store/cart';
 import { SHOP, clampLines } from '@/theme/shop';
 
-const POOL_SIZE = 48;
 const SLIDES = 5;
 const INTERVAL_MS = 6000;
 const SWIPE_PX = 40;
 const HEIGHT = { xs: 250, sm: 280, md: 320 };
-
-const isPromo = (p: Product) => Boolean(p.onPromotion) || (p.salePrice != null && p.salePrice < p.retailPrice);
 
 function shuffle<T>(list: T[]): T[] {
   const a = [...list];
@@ -36,13 +34,13 @@ function shuffle<T>(list: T[]): T[] {
   return a;
 }
 
-/** Active promotion / discounted products for the HOT spotlight. `null` while loading. */
+/** Products marked HOT in the admin. `null` while loading. */
 function useSpotlight(mode: Mode) {
   const [items, setItems] = useState<Product[] | null>(null);
   useEffect(() => {
     let alive = true;
-    shopApi.products({ sort: 'newest', size: POOL_SIZE, mode })
-      .then((page) => alive && setItems(shuffle(page.content.filter((p) => isPromo(p) && productState(p, mode).available)).slice(0, SLIDES)))
+    fetchHot(mode)
+      .then((list) => alive && setItems(shuffle(list).slice(0, SLIDES)))
       .catch(() => alive && setItems([]));
     return () => {
       alive = false;
@@ -66,12 +64,19 @@ function useAutoIndex(count: number, paused: boolean) {
 
 function Slide({ product, mode, active }: { product: Product; mode: Mode; active: boolean }) {
   const t = useTranslations();
+  const router = useRouter();
   const add = useCart((s) => s.add);
   const { enqueueSnackbar } = useSnackbar();
   const href = `/products/${product.id}`;
+  const hasVariants = (product.variants?.length ?? 0) > 0;
   const focusable = active ? undefined : -1;
 
   const addToCart = () => {
+    // The option has to be picked on the product page first.
+    if (hasVariants) {
+      router.push(href);
+      return;
+    }
     add(product, productState(product, mode).minQty);
     enqueueSnackbar(t('common.added'), { variant: 'success' });
   };
@@ -109,7 +114,7 @@ function Slide({ product, mode, active }: { product: Product; mode: Mode; active
         <Stack direction="row" spacing={1} sx={{ mt: { xs: 1.5, md: 2.5 } }}>
           <Button variant="contained" onClick={addToCart} tabIndex={focusable} startIcon={<AddShoppingCartOutlined />}
             sx={{ borderRadius: SHOP.radius.pill, px: { xs: 1.75, md: 2.5 }, fontSize: { xs: 12.5, md: 14 }, whiteSpace: 'nowrap' }}>
-            {t('common.addToCart')}
+            {hasVariants ? t('product.chooseOption') : t('common.addToCart')}
           </Button>
           <Button component={Link} href={href} tabIndex={focusable} variant="outlined" color="inherit"
             sx={{ borderRadius: SHOP.radius.pill, display: { xs: 'none', sm: 'inline-flex' }, whiteSpace: 'nowrap' }}>

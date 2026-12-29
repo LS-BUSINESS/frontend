@@ -101,7 +101,8 @@ export default function PurchasePanel({
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25} sx={{ mt: 2.5 }}>
         <Button fullWidth size="large" variant="contained" startIcon={<AddShoppingCartOutlined />} disabled={!available || !buyEnabled} onClick={addToCart}
           sx={{ borderRadius: '999px', flex: 2 }}>
-          {!buyEnabled ? 'Ordering paused' : available ? t('common.addToCart') : t('common.outOfStock')}
+          {!buyEnabled ? 'Ordering paused' : available ? t('common.addToCart')
+            : effectiveStock > 0 ? t('product.notEnoughForBoxes', { n: minQty }) : t('common.outOfStock')}
         </Button>
         <Button fullWidth size="large" variant="outlined" color="inherit" component={Link} href="/cart" sx={{ borderRadius: '999px', flex: 1 }}>
           {t('common.viewCart')}

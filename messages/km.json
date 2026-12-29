@@ -64,7 +64,8 @@
     "tickerNew": "ទំនិញថ្មី",
     "tickerInStock": "មានក្នុងស្តុក",
     "spotlight": "ផលិតផលពិសេស",
-    "hot": "HOT"
+    "hot": "HOT",
+    "new": "NEW"
   },
   "products": {
     "title": "ផលិតផលទាំងអស់",
@@ -91,7 +92,6 @@
     "perPiece": "/ ដុំ",
     "perBox": "/ ប្រអប់",
     "unitsPerBox": "{n} ដុំ ក្នុងមួយប្រអប់",
-    "moqBadge": "MOQ {n} ប្រអប់",
     "from": "ចាប់ពី",
     "save": "សន្សំ {pct}%",
     "tierTitle": "តម្លៃលក់ដុំតាមចំនួនប្រអប់",
@@ -111,6 +111,7 @@
     "variant": "ជម្រើស",
     "variantSize": "ទំហំ",
     "variantOut": "អស់ស្តុក",
+    "notEnoughForBoxes": "ស្តុកមិនគ្រប់ {n} ប្រអប់",
     "optionsBadge": "{n} ជម្រើស",
     "chooseOption": "ជ្រើសរើសជម្រើស"
   },
@@ -428,7 +429,7 @@
       "description": "ការពិពណ៌នា",
       "howToUse": "វិធីប្រើប្រាស់",
       "visibleInShop": "បង្ហាញក្នុងហាង",
-      "featuredOnHome": "បង្ហាញលើទំព័រដើម",
+      "featuredOnHome": "បង្ហាញលើទំព័រដើម (HOT)",
       "searchPlaceholder": "ស្វែងរកឈ្មោះ ឬម៉ាក",
       "allCategories": "ប្រភេទទាំងអស់",
       "visibility": "ការបង្ហាញ",

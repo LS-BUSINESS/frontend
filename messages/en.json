@@ -64,7 +64,8 @@
     "tickerNew": "New",
     "tickerInStock": "In stock",
     "spotlight": "Spotlight",
-    "hot": "HOT"
+    "hot": "HOT",
+    "new": "NEW"
   },
   "products": {
     "title": "All products",
@@ -91,7 +92,6 @@
     "perPiece": "/ pc",
     "perBox": "/ box",
     "unitsPerBox": "{n} pcs per box",
-    "moqBadge": "MOQ {n, plural, one {# box} other {# boxes}}",
     "from": "From",
     "save": "Save {pct}%",
     "tierTitle": "Wholesale price by boxes",
@@ -111,6 +111,7 @@
     "variant": "Option",
     "variantSize": "Size",
     "variantOut": "Out",
+    "notEnoughForBoxes": "Not enough stock for {n, plural, one {# box} other {# boxes}}",
     "optionsBadge": "{n} options",
     "chooseOption": "Choose option"
   },
@@ -428,7 +429,7 @@
       "description": "Description",
       "howToUse": "How to use",
       "visibleInShop": "Visible in shop",
-      "featuredOnHome": "Featured on home page",
+      "featuredOnHome": "Featured on home page (HOT)",
       "searchPlaceholder": "Search name or brand",
       "allCategories": "All categories",
       "visibility": "Visibility",

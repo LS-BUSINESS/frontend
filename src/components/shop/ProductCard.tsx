@@ -22,12 +22,19 @@ import { SHOP, clampLines } from '@/theme/shop';
 export function productState(product: Product, mode: Mode) {
   const wholesale = mode === 'WHOLESALE';
   const onSale = !wholesale && product.salePrice != null && product.salePrice < product.retailPrice;
+  const minQty = wholesale ? product.moq : 1;
+  // With options, the stock lives on each option, and an order line is for a single option.
+  const stocks = product.variants?.length ? product.variants.map((v) => v.stock) : [product.stock];
+  const minUnits = wholesale ? minQty * product.unitsPerBox : 1;
   return {
     wholesale,
     onSale,
     salePct: onSale ? Math.round((1 - product.salePrice! / product.retailPrice) * 100) : 0,
-    minQty: wholesale ? product.moq : 1,
-    available: wholesale ? product.stock >= product.moq * product.unitsPerBox : product.stock > 0,
+    minQty,
+    /** Nothing left at all. */
+    soldOut: stocks.every((n) => n <= 0),
+    /** Enough left to place the minimum order in this mode (can be false while not sold out). */
+    available: stocks.some((n) => n >= minUnits),
   };
 }
 
@@ -125,8 +132,8 @@ export default function ProductCard({ product }: { product: Product }) {
       },
     }}>
       <Box sx={{ position: 'relative', overflow: 'hidden' }}>
-        <Box component={Link} href={href} aria-label={s.available ? product.name : `${product.name} · ${t('common.outOfStock')}`}
-          sx={{ display: 'block', opacity: s.available ? 1 : 0.55 }}>
+        <Box component={Link} href={href} aria-label={!s.soldOut ? product.name : `${product.name} · ${t('common.outOfStock')}`}
+          sx={{ display: 'block', opacity: s.soldOut ? 0.55 : 1 }}>
           <ProductImage src={product.images[0]} alt={product.name} brand={product.brand} radius={0} />
         </Box>
         <Box
@@ -150,11 +157,10 @@ export default function ProductCard({ product }: { product: Product }) {
             <Badge tone="sale">{`-${product.wholesaleDiscountPct}%`}</Badge>
           )}
           {s.wholesale && product.wholesalePromoEvent && <Badge tone="dark">{product.wholesalePromoEvent}</Badge>}
-          {s.wholesale && <Badge tone="dark">{t('product.moqBadge', { n: product.moq })}</Badge>}
           {hasVariants && <Badge tone="dark">{t('product.optionsBadge', { n: product.variants!.length })}</Badge>}
         </Stack>
 
-        {!s.available && <CornerSash tone="dark" label={t('common.outOfStock')} />}
+        {s.soldOut && <CornerSash tone="dark" label={t('common.outOfStock')} />}
 
         {s.available && buyEnabled && (
           <QuickAdd label={hasVariants ? t('product.chooseOption') : t('common.addToCart')} onAdd={quickAdd} />

@@ -31,10 +31,15 @@ a {
   font-family: var(--font-mono), ui-monospace, monospace;
 }
 
-/* thin scrollbars for horizontal lists */
+/* horizontal lists: still scrollable, scrollbar hidden */
 .scroll-x {
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scroll-x::-webkit-scrollbar {
+  display: none;
 }
 
 @media print {

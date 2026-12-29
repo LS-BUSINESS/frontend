@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import AppBar from '@mui/material/AppBar';
@@ -70,8 +70,25 @@ function CategoryNav() {
   const items = [{ key: 'all', label: t('title'), href: '/products', on: onProducts && !active },
     ...(categories ?? []).map((c) => ({ key: c.slug, label: c.name, href: `/products?category=${c.slug}`, on: onProducts && active === c.slug }))];
 
+  // With the scrollbar hidden, a plain mouse wheel must be able to move the row sideways.
+  // Attached natively because React's onWheel is passive and cannot preventDefault.
+  const navRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.shiftKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const before = nav.scrollLeft;
+      nav.scrollLeft += e.deltaMode === WheelEvent.DOM_DELTA_LINE ? e.deltaY * 16 : e.deltaY;
+      // At either end, let the page scroll as usual.
+      if (nav.scrollLeft !== before) e.preventDefault();
+    };
+    nav.addEventListener('wheel', onWheel, { passive: false });
+    return () => nav.removeEventListener('wheel', onWheel);
+  }, []);
+
   return (
-    <Stack component="nav" direction="row" spacing={3} className="scroll-x" sx={{ display: { xs: 'none', md: 'flex' }, height: 44, alignItems: 'stretch' }}>
+    <Stack ref={navRef} component="nav" direction="row" spacing={3} className="scroll-x" sx={{ display: { xs: 'none', md: 'flex' }, height: 44, alignItems: 'stretch' }}>
       {items.map((i) => (
         <Box key={i.key} component={Link} href={i.href}
           sx={{
