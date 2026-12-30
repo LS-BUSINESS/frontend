@@ -5,12 +5,14 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
 import Providers from '@/components/providers/Providers';
 import { DEFAULT_SHOP_NAME } from '@/lib/config';
-import { getPublicSiteUrl } from '@/lib/seo';
+import { fetchShopInfo, getPublicSiteUrl } from '@/lib/seo';
 import './globals.css';
 
-const SITE_TITLE = `${DEFAULT_SHOP_NAME}​ | គ្រឿងសំអាង និងថែរក្សាស្បែកក្នុងស្រុកខ្មែរ | Khmer Skincare & Beauty`;
+const SITE_TITLE = `${DEFAULT_SHOP_NAME}​ | គ្រឿងសំអាង និងថែរក្សាស្បែកក្នុងស្រុកខ្មែរ | Khmer Skincare & Beauty Cambodia`;
+/** Other names people search for the shop by (search engines ignore upper/lower case). */
+const ALTERNATE_NAMES = ['LS Beauty', 'LS Beauty Cambodia', 'LS Cambodia', 'Beauty LS', 'lsbeauty.shop'];
 const SITE_DESCRIPTION =
-  'ទិញគ្រឿងសំអាង និងផលិតផលថែរក្សាស្បែកក្នុងស្រុកខ្មែរពិតប្រាកដ ១០០% នៅភ្នំពេញ។ លក់រាយ និងលក់ដុំតម្លៃពិសេស បង់ប្រាក់ងាយស្រួលតាម KHQR។ Shop 100% authentic Khmer local skincare & beauty in Phnom Penh — retail & wholesale with instant KHQR checkout.';
+  'ទិញគ្រឿងសំអាង និងផលិតផលថែរក្សាស្បែកក្នុងស្រុកខ្មែរពិតប្រាកដ ១០០% នៅភ្នំពេញ។ លក់រាយ និងលក់ដុំតម្លៃពិសេស បង់ប្រាក់ងាយស្រួលតាម KHQR។ LS Beauty Cambodia: 100% authentic Khmer local skincare & beauty in Phnom Penh — retail & wholesale with instant KHQR checkout.';
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = getPublicSiteUrl();
@@ -27,9 +29,8 @@ export async function generateMetadata(): Promise<Metadata> {
     publisher: DEFAULT_SHOP_NAME,
     category: 'shopping',
     keywords: [
-      DEFAULT_SHOP_NAME,
-      'LS Beauty Cambodia',
-      'lsbeauty.shop',
+      ...new Set([DEFAULT_SHOP_NAME, ...ALTERNATE_NAMES]),
+      'Beauty Cambodia',
       'គ្រឿងសំអាងខ្មែរ',
       'ផលិតផលថែរក្សាស្បែក',
       'ផលិតផលក្នុងស្រុកខ្មែរ',
@@ -101,6 +102,7 @@ function buildStructuredData(siteUrl: string) {
         '@type': 'Store',
         '@id': `${siteUrl}/#store`,
         name: DEFAULT_SHOP_NAME,
+        alternateName: ALTERNATE_NAMES,
         url: siteUrl,
         logo: `${siteUrl}/api/shop/logo`,
         image: `${siteUrl}/api/shop/logo`,
@@ -123,6 +125,7 @@ function buildStructuredData(siteUrl: string) {
         '@id': `${siteUrl}/#website`,
         url: siteUrl,
         name: DEFAULT_SHOP_NAME,
+        alternateName: ALTERNATE_NAMES,
         inLanguage: ['km-KH', 'en-US'],
         publisher: { '@id': `${siteUrl}/#store` },
         potentialAction: {
@@ -138,6 +141,7 @@ function buildStructuredData(siteUrl: string) {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   const messages = await getMessages();
+  const shop = await fetchShopInfo();
   const siteUrl = getPublicSiteUrl();
   const structuredData = buildStructuredData(siteUrl);
   const nonce = headers().get('x-nonce') || undefined;
@@ -160,7 +164,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <AppRouterCacheProvider options={{ key: 'mui' }}>
           <NextIntlClientProvider locale={locale} messages={messages}>
-            <Providers>{children}</Providers>
+            <Providers initialShop={shop}>{children}</Providers>
           </NextIntlClientProvider>
         </AppRouterCacheProvider>
       </body>

@@ -371,9 +371,11 @@ export function NewYearHeaderDecor() {
  * "Happy New Year 2027" / "New year. New beginnings.", and live 4-card glass countdown.
  */
 export function NewYearHeroSection() {
-  const [countdown, setCountdown] = useState(computeCountdown);
+  // Starts after mount: the server's clock would not match the browser's during hydration
+  const [countdown, setCountdown] = useState<ReturnType<typeof computeCountdown> | null>(null);
 
   useEffect(() => {
+    setCountdown(computeCountdown());
     const id = window.setInterval(() => setCountdown(computeCountdown()), 1000);
     return () => window.clearInterval(id);
   }, []);
@@ -438,10 +440,10 @@ export function NewYearHeroSection() {
             }}
           >
             {[
-              { label: 'Days', value: String(countdown.days).padStart(2, '0') },
-              { label: 'Hours', value: String(countdown.hours).padStart(2, '0') },
-              { label: 'Minutes', value: String(countdown.minutes).padStart(2, '0') },
-              { label: 'Seconds', value: String(countdown.seconds).padStart(2, '0') },
+              { label: 'Days', value: String(countdown?.days ?? '--').padStart(2, '0') },
+              { label: 'Hours', value: String(countdown?.hours ?? '--').padStart(2, '0') },
+              { label: 'Minutes', value: String(countdown?.minutes ?? '--').padStart(2, '0') },
+              { label: 'Seconds', value: String(countdown?.seconds ?? '--').padStart(2, '0') },
             ].map((item) => (
               <Box
                 key={item.label}

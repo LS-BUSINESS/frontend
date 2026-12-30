@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { headers } from 'next/headers';
 import type { Category, Page, Product, ShopInfo } from './api/types';
 
@@ -36,7 +37,7 @@ export function getPublicSiteUrl(): string {
 async function fetchJson<T>(path: string, revalidateSeconds = 300): Promise<T | null> {
   try {
     const res = await fetch(`${backendBase()}${path}`, {
-      next: { revalidate: revalidateSeconds },
+      ...(revalidateSeconds > 0 ? { next: { revalidate: revalidateSeconds } } : { cache: 'no-store' as const }),
       signal: AbortSignal.timeout(3000),
     });
     if (!res.ok) return null;
@@ -84,7 +85,8 @@ export async function fetchSeoHomeData(): Promise<SeoHomeData> {
   };
 }
 
-/** Shop info for the first paint (which intro to play, name and logo). Short cache, so admin changes show quickly. */
-export async function fetchShopInfo(): Promise<ShopInfo | null> {
-  return fetchJson<ShopInfo>('/api/shop', 10);
-}
+/**
+ * Shop info for the first paint (intro, name, logo, template, banners). Fetched once per request and never cached
+ * across requests: a stale copy would show the old look first and then switch to the current one.
+ */
+export const fetchShopInfo = cache((): Promise<ShopInfo | null> => fetchJson<ShopInfo>('/api/shop', 0));

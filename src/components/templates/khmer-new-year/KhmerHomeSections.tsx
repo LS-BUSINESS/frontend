@@ -59,9 +59,11 @@ function computeRemaining(targetIso: string) {
  */
 export function KhmerHeroSection() {
   const t = useTranslations('khmerNewYear');
-  const [rem, setRem] = useState(() => computeRemaining(KHMER_NEW_YEAR_CONFIG.targetIso));
+  // Starts after mount: the server's clock would not match the browser's during hydration
+  const [rem, setRem] = useState<ReturnType<typeof computeRemaining> | null>(null);
 
   useEffect(() => {
+    setRem(computeRemaining(KHMER_NEW_YEAR_CONFIG.targetIso));
     const id = window.setInterval(() => setRem(computeRemaining(KHMER_NEW_YEAR_CONFIG.targetIso)), 30_000);
     return () => window.clearInterval(id);
   }, []);
@@ -167,7 +169,7 @@ export function KhmerHeroSection() {
           </Button>
 
           {/* Countdown to 14 April 2027 (switches to greeting after it ends) */}
-          {rem.ended ? (
+          {rem?.ended ? (
             <Typography
               sx={{
                 fontSize: { xs: 15, sm: 16 },
@@ -192,9 +194,9 @@ export function KhmerHeroSection() {
               </Typography>
               <Stack direction="row" spacing={{ xs: 3, sm: 4 }}>
                 {[
-                  { value: rem.days, label: t('days') },
-                  { value: rem.hours, label: t('hours') },
-                  { value: rem.minutes, label: t('minutes') },
+                  { value: rem?.days ?? '--', label: t('days') },
+                  { value: rem?.hours ?? '--', label: t('hours') },
+                  { value: rem?.minutes ?? '--', label: t('minutes') },
                 ].map((unit) => (
                   <Box key={unit.label}>
                     <Typography

@@ -18,7 +18,7 @@ import SectionCard from '@/components/admin/SectionCard';
 import { UI_TEMPLATES, resolveUiTemplate, type UiTemplateId } from '@/components/templates/registry';
 import { adminSettingsApi, type MopSettingsResponse } from '@/lib/api/admin';
 import { errorMessage } from '@/lib/api/client';
-import { useShop } from '@/store/shop';
+import { useShop, useShopInfo } from '@/store/shop';
 
 interface Props {
   /** Optional MOP settings response when embedded inside `/admin/settings`. */
@@ -33,7 +33,7 @@ interface Props {
  */
 export default function UiTemplateCard({ data, onChange }: Props) {
   const { enqueueSnackbar } = useSnackbar();
-  const shopTemplate = useShop((s) => s.info.uiTemplate);
+  const shopTemplate = useShopInfo().uiTemplate;
   const [savingId, setSavingId] = useState<UiTemplateId | null>(null);
   const [startsAt, setStartsAt] = useState('');
   const [endsAt, setEndsAt] = useState('');

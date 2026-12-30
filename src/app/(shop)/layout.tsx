@@ -11,9 +11,10 @@ import { SHOP } from '@/theme/shop';
 
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
   const shop = await fetchShopInfo();
+  // Settings unreachable: skip the intro rather than flash a default one the shop did not choose
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: SHOP.canvas, position: 'relative' }}>
-      <IntroPlayer id={shop?.uiIntro ?? 'floral'} shopName={shop?.shopName ?? DEFAULT_SHOP_NAME} logoUrl={shop?.logoUrl || '/ls.png'} />
+      <IntroPlayer id={shop ? shop.uiIntro ?? 'floral' : 'none'} shopName={shop?.shopName ?? DEFAULT_SHOP_NAME} logoUrl={shop?.logoUrl || '/ls.png'} />
       <TemplateBackdrop />
       <Suspense fallback={<Box sx={{ height: { xs: 144, md: 150 }, bgcolor: '#fff', borderBottom: `1px solid ${SHOP.line}` }} />}>
         <Header />

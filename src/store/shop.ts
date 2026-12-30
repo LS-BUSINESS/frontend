@@ -1,5 +1,6 @@
 'use client';
 
+import { createContext, createElement, useContext, useMemo, type ReactNode } from 'react';
 import { create } from 'zustand';
 import { shopApi } from '@/lib/api/public';
 import type { ShopInfo } from '@/lib/api/types';
@@ -50,6 +51,17 @@ export const useShop = create<ShopState>()((set, get) => ({
   },
 }));
 
+const InitialShopContext = createContext<ShopInfo>(fallback);
+
+/** Shop info fetched on the server, so the first paint shows the real logo, template and banners instead of the defaults. */
+export function InitialShopProvider({ shop, children }: { shop: ShopInfo | null; children: ReactNode }) {
+  const value = useMemo(() => (shop ? { ...fallback, ...shop } : fallback), [shop]);
+  return createElement(InitialShopContext.Provider, { value }, children);
+}
+
+/** Latest info from the API; until that has loaded (or if it fails), the info the server rendered with. */
 export function useShopInfo(): ShopInfo {
-  return useShop((s) => s.info);
+  const initial = useContext(InitialShopContext);
+  const info = useShop((s) => s.info);
+  return info === fallback ? initial : info;
 }

@@ -7,7 +7,8 @@ import CssBaseline from '@mui/material/CssBaseline';
 import { SnackbarProvider } from 'notistack';
 import theme from '@/theme/theme';
 import { useCart } from '@/store/cart';
-import { useShop } from '@/store/shop';
+import { InitialShopProvider, useShop, useShopInfo } from '@/store/shop';
+import type { ShopInfo } from '@/lib/api/types';
 
 function setDocumentFavicon(href: string) {
   document.querySelectorAll("link[rel*='icon']").forEach((el) => el.remove());
@@ -19,10 +20,18 @@ function setDocumentFavicon(href: string) {
   }
 }
 
-export default function Providers({ children }: { children: ReactNode }) {
+export default function Providers({ initialShop, children }: { initialShop: ShopInfo | null; children: ReactNode }) {
+  return (
+    <InitialShopProvider shop={initialShop}>
+      <AppProviders>{children}</AppProviders>
+    </InitialShopProvider>
+  );
+}
+
+function AppProviders({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const loadShop = useShop((s) => s.load);
-  const logoUrl = useShop((s) => s.info.logoUrl);
+  const logoUrl = useShopInfo().logoUrl;
 
   useEffect(() => {
     // persisted stores are rehydrated after mount to avoid SSR hydration mismatches
